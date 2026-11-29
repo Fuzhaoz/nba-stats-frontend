@@ -74,6 +74,8 @@ export default function GameDetailPage() {
         ) return;
 
         let cancelled = false;
+        const refreshInterval =
+            detail.game.status === "Live" ? 15000 : 60000;
 
         const interval = setInterval(async () => {
             try {
@@ -85,7 +87,7 @@ export default function GameDetailPage() {
             } catch (error) {
                 console.error("Failed to refresh game detail:", error);
             }
-        }, 60000);
+        }, refreshInterval);
 
         return () => {
             cancelled = true;

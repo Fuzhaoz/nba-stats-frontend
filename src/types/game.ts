@@ -1,7 +1,7 @@
 export interface Game {
     id: number;
     date: string;
-    status: "Upcoming" | "Live" | "Final";
+    status: "Upcoming" | "Live" | "Final" | "Postponed";
 
     homeTeam: string;
     homeTeamAbbreviation: string;
@@ -38,4 +38,7 @@ export interface Game {
     postseason: boolean | null;
     winner: string | null;
     boxScoreSynced: boolean | null;
+
+    period: number | null;
+    time: string | null;
 }
