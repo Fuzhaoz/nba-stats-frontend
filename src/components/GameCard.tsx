@@ -3,6 +3,7 @@ import type { Game } from "../types/game";
 import { formatGameTime } from "../utils/dateUtils";
 import { getTeamLogo } from "../utils/teamUtils";
 import { Link, useLocation } from "react-router-dom";
+import { formatGameClock } from "../utils/gameUtils";
 
 
 interface GameCardProps {
@@ -11,6 +12,8 @@ interface GameCardProps {
 
 export default function GameCard({ game }: GameCardProps) {
     const location = useLocation();
+    const gameClock = formatGameClock(game);
+    const isPostponed = game.status === "Postponed";
     return (
         <Link
             to={`/games/${game.id}`}
@@ -22,9 +25,11 @@ export default function GameCard({ game }: GameCardProps) {
 
             {/* Game status */}
             <div className="mb-5 flex justify-end">
-                <span className="text-sm font-semibold text-orange-400">
+               <span className={`text-sm font-semibold ${
+                   isPostponed ? "text-slate-400" : "text-orange-400"
+               }`}>
                     {game.status}
-                </span>
+               </span>
             </div>
 
             <div className="grid grid-cols-3 items-center gap-3">
@@ -48,14 +53,26 @@ export default function GameCard({ game }: GameCardProps) {
 
                 {/* Game time or score */}
                 <div className="text-center">
-                    {game.status === "Upcoming" ? (
+                    {isPostponed ? (
+                        <p className="text-sm font-semibold text-slate-400">
+                            Postponed
+                        </p>
+                    ) : game.status === "Upcoming" ? (
                         <p className="text-xl font-bold text-white">
                             {formatGameTime(game.datetime)}
                         </p>
                     ) : (
-                        <p className="text-2xl font-bold text-white">
-                            {game.awayScore ?? "-"} : {game.homeScore ?? "-"}
-                        </p>
+                        <>
+                            <p className="text-2xl font-bold text-white">
+                                {game.awayScore ?? "-"} : {game.homeScore ?? "-"}
+                            </p>
+
+                            {gameClock && (
+                                <p className="mt-1 text-sm font-medium text-orange-400">
+                                    {gameClock}
+                                </p>
+                            )}
+                        </>
                     )}
                 </div>
 

@@ -6,7 +6,8 @@ interface QuarterScoresProps {
 
 export default function QuarterScores({ game }: QuarterScoresProps) {
 
-    if (game.status === "Upcoming") {
+    if (game.status === "Upcoming" ||
+        game.status === "Postponed") {
         return null;
     }
 

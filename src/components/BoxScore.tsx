@@ -15,9 +15,13 @@ export default function BoxScore({ game }: BoxScoreProps) {
     const [error, setError] = useState<string | null>(null);
     const [activeTab, setActiveTab] = useState<"away" | "home">("away");
 
+    const isUnavailable =
+        game.status === "Upcoming" ||
+        game.status === "Postponed";
+
     useEffect(() => {
 
-        if (game.status === "Upcoming") {
+        if (isUnavailable) {
             return;
         }
 
@@ -51,10 +55,10 @@ export default function BoxScore({ game }: BoxScoreProps) {
             cancelled = true;
         };
 
-    }, [game.id, game.status, game.boxScoreSynced]);
+    }, [game.id, game.status, game.boxScoreSynced, isUnavailable]);
 
     useEffect(() => {
-        if (game.status === "Upcoming") return;
+        if (isUnavailable) return;
 
         if (
             game.status === "Final" &&
@@ -73,17 +77,17 @@ export default function BoxScore({ game }: BoxScoreProps) {
             } catch (error) {
                 console.error("Failed to refresh box score:", error);
             }
-        }, 60000);
+        }, 30000);
 
         return () => {
             cancelled = true;
             clearInterval(interval);
         };
-    }, [game.id, game.status, game.boxScoreSynced]);
+    }, [game.id, game.status, game.boxScoreSynced, isUnavailable]);
 
 
 
-    if (game.status === "Upcoming") {
+    if (isUnavailable) {
         return null;
     }
 

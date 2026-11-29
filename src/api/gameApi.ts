@@ -42,6 +42,8 @@ interface GameDTO {
     postseason: boolean | null;
     winner: string | null;
     boxScoreSynced: boolean | null;
+    period: number | null;
+    time: string | null;
 }
 
 interface GameDetailDTO {
@@ -80,7 +82,11 @@ function mapGame(game: GameDTO): Game {
                 ? "Final"
                 : game.status === "Live"
                     ? "Live"
-                    : "Upcoming",
+                    : game.status === "Postponed"
+                        ? "Postponed"
+                        : "Upcoming",
+        period: game.period,
+        time: game.time,
 
         homeTeam: game.homeTeamName,
         homeTeamAbbreviation: game.homeTeamAbbreviation,

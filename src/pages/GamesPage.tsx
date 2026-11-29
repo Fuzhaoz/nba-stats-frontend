@@ -109,7 +109,7 @@ export default function GamesPage() {
             return;
         }
 
-        const refreshInterval = hasLiveGames ? 60000 : 300000;
+        const refreshInterval = hasLiveGames ? 15000 : 60000;
 
         let cancelled = false;
 

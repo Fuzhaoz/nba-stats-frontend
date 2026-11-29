@@ -2,7 +2,7 @@ import type { Game } from "../types/game";
 import { getTeamLogo } from "../utils/teamUtils";
 import { formatGameTime } from "../utils/dateUtils";
 import { formatGameDate } from "../utils/dateUtils";
-
+import { formatGameClock } from "../utils/gameUtils";
 interface GameHeaderProps {
     game: Game;
 }
@@ -12,6 +12,10 @@ export default function GameHeader({ game }: GameHeaderProps) {
     const isUpcoming = game.status === "Upcoming";
 
     const isFinal = game.status === "Final";
+
+    const isPostponed = game.status === "Postponed";
+
+    const gameClock = formatGameClock(game);
 
     const homeWins =
         isFinal &&
@@ -65,7 +69,11 @@ export default function GameHeader({ game }: GameHeaderProps) {
 
                 {/* Score or start time */}
                 <div className="flex flex-col items-center gap-2">
-                    {isUpcoming ? (
+                    {isPostponed ? (
+                        <span className="text-xl font-semibold text-gray-400">
+                                  Postponed
+                        </span>
+                    ) : isUpcoming ? (
                         <>
                             <div className="text-2xl font-bold">
                                 {formatGameTime(game.datetime)}
@@ -95,6 +103,11 @@ export default function GameHeader({ game }: GameHeaderProps) {
                                 {game.homeScore ?? "-"}
                             </span>
                         </div>
+                    )}
+                    {gameClock && (
+                        <span className="text-sm font-medium text-orange-400">
+        {gameClock}
+    </span>
                     )}
                 </div>
 
