@@ -2,12 +2,14 @@
 import { useEffect, useState } from "react";
 import { getTeamRoster } from "../../api/playerApi";
 import type { Player } from "../../api/playerApi";
-
+import { Link, useLocation } from "react-router-dom";
 interface TeamRosterProps {
     teamId: number;
 }
 
 export default function TeamRoster({ teamId }: TeamRosterProps) {
+
+    const location = useLocation();
     const [players, setPlayers] = useState<Player[]>([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
@@ -71,9 +73,13 @@ export default function TeamRoster({ teamId }: TeamRosterProps) {
             ) : (
                 <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                     {players.map((player) => (
-                        <div
+                        <Link
                             key={player.playerId}
-                            className="overflow-hidden rounded-2xl border border-gray-800 bg-gray-900"
+                            to={`/players/${player.playerId}`}
+                            state={{
+                                from: location.pathname + location.search
+                            }}
+                            className="block overflow-hidden rounded-2xl border border-gray-800 bg-gray-900 transition hover:border-orange-500"
                         >
                             <div className="flex h-44 items-end justify-center bg-gray-800">
                                 {player.imageUrl ? (
@@ -106,7 +112,7 @@ export default function TeamRoster({ teamId }: TeamRosterProps) {
                                     {player.country ?? "Unknown country"}
                                 </p>
                             </div>
-                        </div>
+                        </Link>
                     ))}
                 </div>
             )}

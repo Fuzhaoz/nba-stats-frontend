@@ -3,6 +3,7 @@ import type { Game } from "../types/game";
 import type { BoxScore as PlayerBoxScore } from "../types/boxScore";
 import { getBoxScore } from "../api/gameApi";
 import { getTeamLogo } from "../utils/teamUtils";
+import { Link, useLocation } from "react-router-dom";
 
 interface BoxScoreProps {
     game: Game;
@@ -14,6 +15,8 @@ export default function BoxScore({ game }: BoxScoreProps) {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
     const [activeTab, setActiveTab] = useState<"away" | "home">("away");
+
+    const location = useLocation();
 
     const isUnavailable =
         game.status === "Upcoming" ||
@@ -160,10 +163,19 @@ export default function BoxScore({ game }: BoxScoreProps) {
                 className="border-t border-gray-800 hover:bg-gray-800/50"
             >
                 <td className="whitespace-nowrap px-3 py-3 text-left font-medium">
-                    {player.playerName}
+
+                    <Link
+                        to={`/players/${player.playerId}`}
+                        state={{ from: location.pathname }}
+                        className="transition-colors hover:text-orange-400 hover:underline"
+                    >
+                        {player.playerName}
+                    </Link>
+
                     <span className="ml-2 text-xs text-gray-500">
-                        {player.position}
-                    </span>
+        {player.position}
+    </span>
+
                 </td>
 
                 <td>{player.minutes ?? "--"}</td>
@@ -301,17 +313,18 @@ export default function BoxScore({ game }: BoxScoreProps) {
 
                 {/* Players with zero recorded minutes */}
                 {didNotPlay.length > 0 && (
-                    <div className="mt-4 border-t border-gray-800 pt-4">
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-gray-400">
 
-                        <p className="mb-2 text-xs font-semibold text-gray-500">
-                            DID NOT PLAY
-                        </p>
-
-                        <p className="text-sm text-gray-400">
-                            {didNotPlay
-                                .map(player => player.playerName)
-                                .join(" · ")}
-                        </p>
+                        {didNotPlay.map(player => (
+                            <Link
+                                key={player.playerId}
+                                to={`/players/${player.playerId}`}
+                                state={{ from: location.pathname }}
+                                className="transition-colors hover:text-orange-400 hover:underline"
+                            >
+                                {player.playerName}
+                            </Link>
+                        ))}
 
                     </div>
                 )}
