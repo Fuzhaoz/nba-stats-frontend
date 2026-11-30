@@ -44,3 +44,23 @@ export function formatGameDate(datetime: string): string {
         day: "numeric"
     });
 }
+
+// Get the current NBA season using New York time.
+export function getCurrentSeason(): number {
+
+    const nbaDate = new Intl.DateTimeFormat("en-US", {
+        timeZone: "America/New_York",
+        year: "numeric",
+        month: "numeric"
+    }).formatToParts(new Date());
+
+    const year = Number(
+        nbaDate.find(part => part.type === "year")?.value
+    );
+
+    const month = Number(
+        nbaDate.find(part => part.type === "month")?.value
+    );
+
+    return month >= 10 ? year : year - 1;
+}

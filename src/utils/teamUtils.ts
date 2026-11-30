@@ -40,3 +40,48 @@ export function getTeamLogo(abbreviation: string): string {
 
     return `https://cdn.nba.com/logos/nba/${nbaTeamId}/global/L/logo.svg`;
 }
+const NBA_TEAM_COLORS: Record<string, string> = {
+    ATL: "#E03A3E",
+    BOS: "#007A33",
+    BKN: "#202020",
+    CHA: "#1D1160",
+    CHI: "#CE1141",
+    CLE: "#860038",
+    DAL: "#00538C",
+    DEN: "#0E2240",
+    DET: "#C8102E",
+    GSW: "#1D428A",
+    HOU: "#CE1141",
+    IND: "#002D62",
+    LAC: "#C8102E",
+    LAL: "#552583",
+    MEM: "#5D76A9",
+    MIA: "#98002E",
+    MIL: "#00471B",
+    MIN: "#0C2340",
+    NOP: "#0C2340",
+    NYK: "#006BB6",
+    OKC: "#007AC1",
+    ORL: "#0077C0",
+    PHI: "#006BB6",
+    PHX: "#1D1160",
+    POR: "#E03A3E",
+    SAC: "#5A2D81",
+    SAS: "#55565A",
+    TOR: "#CE1141",
+    UTA: "#4F2683",
+    WAS: "#002B5C"
+};
+
+// Get the team theme color by abbreviation.
+export function getTeamColor(
+    abbreviation: string | null
+): string {
+
+    if (!abbreviation) {
+        return "#1F2937";
+    }
+
+    return NBA_TEAM_COLORS[abbreviation.toUpperCase()]
+        ?? "#1F2937";
+}
