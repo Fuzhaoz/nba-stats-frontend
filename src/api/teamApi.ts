@@ -1,11 +1,12 @@
 import type { TeamRecord } from "./standingsApi";
+import { API_BASE_URL } from "../config/apiConfig";
 
 export async function getTeamRecord(
     teamId: number,
     season: number
 ): Promise<TeamRecord> {
     const response = await fetch(
-        `http://localhost:8080/api/teams/${teamId}/record?season=${season}`
+        `${API_BASE_URL}/api/teams/${teamId}/record?season=${season}`
     );
 
     if (!response.ok) {
@@ -51,7 +52,7 @@ export async function getTeamStats(
 ): Promise<TeamSeasonStats> {
 
     const response = await fetch(
-        `http://localhost:8080/api/team-stats/${teamId}?season=${season}`
+        `${API_BASE_URL}/api/team-stats/${teamId}?season=${season}`
     );
 
     if (!response.ok) {
@@ -84,7 +85,7 @@ export async function getRecentGames(
     limit: number = 5
 ): Promise<RecentGame[]> {
     const response = await fetch(
-        `http://localhost:8080/api/games/recent/${teamId}?limit=${limit}`
+        `${API_BASE_URL}/api/games/recent/${teamId}?limit=${limit}`
     );
 
     if (!response.ok) {
@@ -118,7 +119,7 @@ export async function getTeamRoster(
     teamId: number
 ): Promise<TeamRosterPlayer[]> {
     const response = await fetch(
-        `http://localhost:8080/api/teams/${teamId}/roster`
+        `${API_BASE_URL}/api/teams/${teamId}/roster`
     );
 
     if (!response.ok) {
@@ -140,7 +141,7 @@ export interface Team {
 
 export async function getAllTeams(): Promise<Team[]> {
     const response = await fetch(
-        "http://localhost:8080/api/teams"
+        `${API_BASE_URL}/api/teams`
     );
 
     if (!response.ok) {

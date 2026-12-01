@@ -5,9 +5,11 @@ import type {
     PlayerGameLog
 } from "../types/player";
 
+import { API_BASE_URL } from "../config/apiConfig";
+
 export type { Player } from "../types/player";
 
-const BASE_URL = "http://localhost:8080/api/players";
+const BASE_URL = `${API_BASE_URL}/api/players`;
 
 // Get player profile by ID.
 export async function getPlayerById(
@@ -28,7 +30,7 @@ export async function getPlayerById(
 
 export async function getTeamRoster(teamId: number): Promise<Player[]> {
     const response = await fetch(
-        `http://localhost:8080/api/teams/${teamId}/roster`
+        `${API_BASE_URL}/api/teams/${teamId}/roster`
     );
 
     if (!response.ok) {

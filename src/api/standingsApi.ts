@@ -1,4 +1,4 @@
-
+import { API_BASE_URL } from "../config/apiConfig";
 export interface TeamRecord {
     teamId: number;
     teamName: string;
@@ -17,7 +17,7 @@ export async function getStandings(
     season: number
 ): Promise<TeamRecord[]> {
     const response = await fetch(
-        `http://localhost:8080/api/teams/standings?season=${season}`
+        `${API_BASE_URL}/api/teams/standings?season=${season}`
     );
 
     if (!response.ok) {
