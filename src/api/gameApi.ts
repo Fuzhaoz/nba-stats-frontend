@@ -1,6 +1,7 @@
 import type { Game } from "../types/game";
 import type { BoxScore } from "../types/boxScore";
 import type { GameDetail, GameMatchup } from "../types/gameDetail";
+import { API_BASE_URL } from "../config/apiConfig";
 import {
     getTodayDate,
     getLocalDateRange
@@ -52,7 +53,7 @@ interface GameDetailDTO {
     spreadHome: number | null;
 }
 
-const BASE_URL = "http://localhost:8080/api/games";
+const BASE_URL = `${API_BASE_URL}/api/games`;
 
 export async function getTodayGames(): Promise<Game[]> {
     return getGamesByDate(getTodayDate());
