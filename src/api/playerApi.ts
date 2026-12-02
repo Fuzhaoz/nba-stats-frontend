@@ -5,40 +5,33 @@ import type {
     PlayerGameLog
 } from "../types/player";
 
-import { API_BASE_URL } from "../config/apiConfig";
+import { apiRequest } from "./apiClient";
 
 export type { Player } from "../types/player";
 
-const BASE_URL = `${API_BASE_URL}/api/players`;
+const BASE_URL = "/api/players";
 
 // Get player profile by ID.
 export async function getPlayerById(
     playerId: number
 ): Promise<Player> {
 
-    const response = await fetch(
+    return apiRequest<Player>(
         `${BASE_URL}/${playerId}`
     );
-
-    if (!response.ok) {
-        throw new Error("Failed to fetch player profile");
-    }
-
-    return response.json();
 }
 
+// Get players belonging to a specific team.
+export async function getTeamRoster(
+    teamId: number
+): Promise<Player[]> {
 
-export async function getTeamRoster(teamId: number): Promise<Player[]> {
-    const response = await fetch(
-        `${API_BASE_URL}/api/teams/${teamId}/roster`
+    return apiRequest<Player[]>(
+        `/api/teams/${teamId}/roster`
     );
-
-    if (!response.ok) {
-        throw new Error("Failed to fetch team roster");
-    }
-
-    return response.json();
 }
+
+// Get active players with pagination and optional filters.
 export async function getActivePlayers(
     page: number = 0,
     size: number = 24,
@@ -59,32 +52,21 @@ export async function getActivePlayers(
         params.set("position", position);
     }
 
-    const response = await fetch(
+    return apiRequest<PlayerPage>(
         `${BASE_URL}/active?${params.toString()}`
     );
-
-    if (!response.ok) {
-        throw new Error("Failed to fetch active players");
-    }
-
-    return response.json();
 }
 
+// Search active players by name.
 export async function searchPlayers(
     name: string
 ): Promise<Player[]> {
 
     const params = new URLSearchParams({ name });
 
-    const response = await fetch(
+    return apiRequest<Player[]>(
         `${BASE_URL}/search?${params.toString()}`
     );
-
-    if (!response.ok) {
-        throw new Error("Failed to search players");
-    }
-
-    return response.json();
 }
 
 // Get player season averages.
@@ -93,19 +75,10 @@ export async function getPlayerSeasonStats(
     season: number
 ): Promise<PlayerSeasonStats | null> {
 
-    const response = await fetch(
+    return apiRequest<PlayerSeasonStats | null>(
         `${BASE_URL}/${playerId}/season-stats?season=${season}`
     );
-
-    if (!response.ok) {
-        throw new Error("Failed to fetch player season stats");
-    }
-
-    const body = await response.text();
-
-    return body.trim() ? JSON.parse(body) : null;
 }
-
 
 // Get player game logs for the selected season.
 export async function getPlayerGameLogs(
@@ -113,13 +86,7 @@ export async function getPlayerGameLogs(
     season: number
 ): Promise<PlayerGameLog[]> {
 
-    const response = await fetch(
+    return apiRequest<PlayerGameLog[]>(
         `${BASE_URL}/${playerId}/game-logs?season=${season}`
     );
-
-    if (!response.ok) {
-        throw new Error("Failed to fetch player game logs");
-    }
-
-    return response.json();
 }

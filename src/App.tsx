@@ -2,7 +2,7 @@
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 
 import MainLayout from "./components/layout/MainLayout";
-
+import LoginPage from "./pages/LoginPage";
 import HomePage from "./pages/HomePage";
 import GamesPage from "./pages/GamesPage";
 import StandingsPage from "./pages/StandingsPage";
@@ -11,6 +11,7 @@ import PlayersPage from "./pages/PlayersPage";
 import TeamDetailPage from "./pages/TeamDetailPage";
 import GameDetailPage from "./pages/GameDetailPage";
 import PlayerDetailPage from "./pages/PlayerDetailPage";
+import RegisterPage from "./pages/RegisterPage";
 
 function App() {
     return (
@@ -24,11 +25,13 @@ function App() {
                     <Route path="/teams" element={<TeamsPage />} />
                     <Route path="/players" element={<PlayersPage />} />
                     <Route path="/teams/:teamId" element={<TeamDetailPage />} />
-                    <Route path="/players" element={<PlayersPage />} />
                     <Route
                         path="/players/:playerId" element={<PlayerDetailPage />}
                     />
+                    <Route path="/register" element={<RegisterPage />} />
+                    <Route path="/login" element={<LoginPage />} />
                 </Route>
+
             </Routes>
         </BrowserRouter>
     );

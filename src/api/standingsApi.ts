@@ -1,4 +1,7 @@
-import { API_BASE_URL } from "../config/apiConfig";
+import { apiRequest } from "./apiClient";
+
+const BASE_URL = "/api/teams";
+
 export interface TeamRecord {
     teamId: number;
     teamName: string;
@@ -13,18 +16,14 @@ export interface TeamRecord {
 
 type StandingsResponse = Record<string, TeamRecord[]>;
 
+// Get league standings for the selected season.
 export async function getStandings(
     season: number
 ): Promise<TeamRecord[]> {
-    const response = await fetch(
-        `${API_BASE_URL}/api/teams/standings?season=${season}`
+
+    const data = await apiRequest<StandingsResponse>(
+        `${BASE_URL}/standings?season=${season}`
     );
-
-    if (!response.ok) {
-        throw new Error("Failed to fetch standings");
-    }
-
-    const data: StandingsResponse = await response.json();
 
     return Object.values(data).flat();
 }

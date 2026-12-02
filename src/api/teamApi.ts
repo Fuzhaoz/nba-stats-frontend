@@ -1,19 +1,19 @@
 import type { TeamRecord } from "./standingsApi";
-import { API_BASE_URL } from "../config/apiConfig";
+import { apiRequest } from "./apiClient";
 
+const BASE_URL = "/api/teams";
+const TEAM_STATS_URL = "/api/team-stats";
+const GAMES_URL = "/api/games";
+
+// Get team record for the selected season.
 export async function getTeamRecord(
     teamId: number,
     season: number
 ): Promise<TeamRecord> {
-    const response = await fetch(
-        `${API_BASE_URL}/api/teams/${teamId}/record?season=${season}`
+
+    return apiRequest<TeamRecord>(
+        `${BASE_URL}/${teamId}/record?season=${season}`
     );
-
-    if (!response.ok) {
-        throw new Error("Failed to fetch team record");
-    }
-
-    return response.json();
 }
 
 export interface TeamSeasonStats {
@@ -32,6 +32,7 @@ export interface TeamSeasonStats {
     bpg: number;
     turnovers: number;
     plusMinus: number;
+
     ppgRank: number | null;
     rpgRank: number | null;
     apgRank: number | null;
@@ -46,21 +47,17 @@ export interface TeamSeasonStats {
     plusMinusRank: number | null;
 }
 
+// Get team season statistics and league rankings.
 export async function getTeamStats(
     teamId: number,
     season: number
 ): Promise<TeamSeasonStats> {
 
-    const response = await fetch(
-        `${API_BASE_URL}/api/team-stats/${teamId}?season=${season}`
+    return apiRequest<TeamSeasonStats>(
+        `${TEAM_STATS_URL}/${teamId}?season=${season}`
     );
-
-    if (!response.ok) {
-        throw new Error("Failed to fetch team stats");
-    }
-
-    return response.json();
 }
+
 export interface RecentGame {
     gameId: number;
     date: string;
@@ -80,19 +77,15 @@ export interface RecentGame {
     winner: string | null;
 }
 
+// Get recent games for a specific team.
 export async function getRecentGames(
     teamId: number,
     limit: number = 5
 ): Promise<RecentGame[]> {
-    const response = await fetch(
-        `${API_BASE_URL}/api/games/recent/${teamId}?limit=${limit}`
+
+    return apiRequest<RecentGame[]>(
+        `${GAMES_URL}/recent/${teamId}?limit=${limit}`
     );
-
-    if (!response.ok) {
-        throw new Error("Failed to fetch recent games");
-    }
-
-    return response.json();
 }
 
 export interface TeamRosterPlayer {
@@ -115,18 +108,14 @@ export interface TeamRosterPlayer {
     teamAbbreviation: string;
 }
 
+// Get the roster of a specific team.
 export async function getTeamRoster(
     teamId: number
 ): Promise<TeamRosterPlayer[]> {
-    const response = await fetch(
-        `${API_BASE_URL}/api/teams/${teamId}/roster`
+
+    return apiRequest<TeamRosterPlayer[]>(
+        `${BASE_URL}/${teamId}/roster`
     );
-
-    if (!response.ok) {
-        throw new Error("Failed to fetch team roster");
-    }
-
-    return response.json();
 }
 
 export interface Team {
@@ -139,14 +128,8 @@ export interface Team {
     division: string;
 }
 
+// Get all NBA teams.
 export async function getAllTeams(): Promise<Team[]> {
-    const response = await fetch(
-        `${API_BASE_URL}/api/teams`
-    );
 
-    if (!response.ok) {
-        throw new Error("Failed to fetch teams");
-    }
-
-    return response.json();
+    return apiRequest<Team[]>(BASE_URL);
 }
