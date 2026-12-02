@@ -1,7 +1,7 @@
 import type { Game } from "../types/game";
 import type { BoxScore } from "../types/boxScore";
 import type { GameDetail, GameMatchup } from "../types/gameDetail";
-import { API_BASE_URL } from "../config/apiConfig";
+import { apiRequest } from "./apiClient";
 import {
     getTodayDate,
     getLocalDateRange
@@ -53,23 +53,20 @@ interface GameDetailDTO {
     spreadHome: number | null;
 }
 
-const BASE_URL = `${API_BASE_URL}/api/games`;
+const BASE_URL = "/api/games";
 
 export async function getTodayGames(): Promise<Game[]> {
     return getGamesByDate(getTodayDate());
 }
-export async function getGamesByDate(date: string): Promise<Game[]> {
+export async function getGamesByDate(
+    date: string
+): Promise<Game[]> {
+
     const { from, to } = getLocalDateRange(date);
 
-    const response = await fetch(
+    const data = await apiRequest<GameDTO[]>(
         `${BASE_URL}/range?from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}`
     );
-
-    if (!response.ok) {
-        throw new Error("Failed to fetch games");
-    }
-
-    const data: GameDTO[] = await response.json();
 
     return data.map(mapGame);
 }
@@ -131,49 +128,33 @@ export async function getTeamGames(
     teamId: number,
     season: number
 ): Promise<Game[]> {
-    const response = await fetch(
+
+    const data = await apiRequest<GameDTO[]>(
         `${BASE_URL}/team/${teamId}?season=${season}`
     );
 
-    if (!response.ok) {
-        throw new Error("Failed to fetch team games");
-    }
-
-    const data: GameDTO[] = await response.json();
-
     return data.map(mapGame);
 }
-    export async function getGameDetail(
-        gameId: number
-    ): Promise<GameDetail> {
-        const response = await fetch(
-            `${BASE_URL}/${gameId}/detail`
-        );
+export async function getGameDetail(
+    gameId: number
+): Promise<GameDetail> {
 
-        if (!response.ok) {
-            throw new Error("Failed to fetch game detail");
-        }
+    const data = await apiRequest<GameDetailDTO>(
+        `${BASE_URL}/${gameId}/detail`
+    );
 
-        const data: GameDetailDTO = await response.json();
-
-        return {
-            game: mapGame(data.game),
-            matchup: data.matchup,
-            spreadHome: data.spreadHome
-        };
-    }
+    return {
+        game: mapGame(data.game),
+        matchup: data.matchup,
+        spreadHome: data.spreadHome
+    };
+}
 
 export async function getBoxScore(
     gameId: number
 ): Promise<BoxScore[]> {
 
-    const response = await fetch(
+    return apiRequest<BoxScore[]>(
         `${BASE_URL}/${gameId}/box-score`
     );
-
-    if (!response.ok) {
-        throw new Error("Failed to fetch box score");
-    }
-
-    return response.json();
 }
