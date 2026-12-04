@@ -42,3 +42,9 @@ export interface Game {
     period: number | null;
     time: string | null;
 }
+
+// Game information with an available prediction spread
+export interface PredictableGame {
+    game: Game;
+    spreadHome: number;
+}

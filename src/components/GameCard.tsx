@@ -8,12 +8,25 @@ import { formatGameClock } from "../utils/gameUtils";
 
 interface GameCardProps {
     game: Game;
+    spreadHome?: number;
 }
 
-export default function GameCard({ game }: GameCardProps) {
+export default function GameCard({  game,
+                                     spreadHome }: GameCardProps) {
     const location = useLocation();
     const gameClock = formatGameClock(game);
     const isPostponed = game.status === "Postponed";
+    // Calculate the away team's spread
+    const spreadAway =
+        spreadHome !== undefined ? -spreadHome : undefined;
+    // Determine whether prediction mode is enabled
+    const isPredictionMode = spreadHome !== undefined;
+
+    // Format positive and negative spread values
+    function formatSpread(spread: number): string {
+        return spread > 0 ? `+${spread}` : String(spread);
+    }
+
     return (
         <Link
             to={`/games/${game.id}`}
@@ -49,6 +62,12 @@ export default function GameCard({ game }: GameCardProps) {
                     <p className="text-sm text-slate-400">
                         {game.awayTeamRecord ?? "--"}
                     </p>
+                    {/* Display the away team's spread when available */}
+                    {spreadAway !== undefined && (
+                        <p className="mt-2 text-lg font-bold text-orange-400">
+                            {formatSpread(spreadAway)}
+                        </p>
+                    )}
                 </div>
 
                 {/* Game time or score */}
@@ -91,9 +110,21 @@ export default function GameCard({ game }: GameCardProps) {
                     <p className="text-sm text-slate-400">
                         {game.homeTeamRecord ?? "--"}
                     </p>
+                    {/* Display the home team's spread when available */}
+                    {spreadHome !== undefined && (
+                        <p className="mt-2 text-lg font-bold text-orange-400">
+                            {formatSpread(spreadHome)}
+                        </p>
+                    )}
                 </div>
 
             </div>
+            {/* Show the prediction action only in prediction mode */}
+            {isPredictionMode && (
+                <div className="mt-5 rounded-lg bg-orange-500 py-3 text-center text-sm font-semibold text-white transition-colors hover:bg-orange-600">
+                    Make a Prediction →
+                </div>
+            )}
         </Link>
     );
 }

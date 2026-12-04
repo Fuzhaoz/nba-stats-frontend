@@ -183,6 +183,7 @@ export default function GameDetailPage() {
                 key={game.id}
                 game={game}
                 spreadHome={detail.spreadHome}
+                predictionOpen={detail.predictionOpen}
             />
 
             <BoxScore game={game} />

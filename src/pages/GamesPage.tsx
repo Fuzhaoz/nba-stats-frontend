@@ -1,13 +1,37 @@
 
 import { useEffect, useState } from "react";
-import { getGamesByDate } from "../api/gameApi";
+import { getGamesByDate, getPredictableGames } from "../api/gameApi";
 import { getStandings } from "../api/standingsApi";
 import GameCard from "../components/GameCard";
 import WeekCalendar from "../components/WeekCalendar";
-import type { Game } from "../types/game";
+import type { Game, PredictableGame } from "../types/game";
 import type { TeamRecord } from "../api/standingsApi";
-import { getTodayDate, getNBASeason } from "../utils/dateUtils";
-import { useSearchParams } from "react-router-dom";
+import {
+    getTodayDate,
+    getNBASeason,
+    getLocalDateRange,
+    addDays
+} from "../utils/dateUtils";
+import { Link, useSearchParams } from "react-router-dom";
+
+// Retrieve predictable games for the next seven days
+async function loadAvailablePredictions(): Promise<PredictableGame[]> {
+    const today = getTodayDate();
+    const { from } = getLocalDateRange(today);
+    const { from: to } = getLocalDateRange(addDays(today, 7));
+
+    return getPredictableGames(from, to);
+}
+
+// Format the game date in the user's local timezone
+function formatPredictionDate(datetime: string): string {
+    return new Date(datetime).toLocaleDateString("en-US", {
+        weekday: "long",
+        year: "numeric",
+        month: "long",
+        day: "numeric"
+    });
+}
 
 export default function GamesPage() {
     const [games, setGames] = useState<Game[]>([]);
@@ -15,22 +39,42 @@ export default function GamesPage() {
     const [error, setError] = useState<string | null>(null);
     const [searchParams, setSearchParams] = useSearchParams();
 
+    // Store games available for prediction
+    const [predictableGames, setPredictableGames] =
+        useState<PredictableGame[]>([]);
+
     const selectedDate = searchParams.get("date") || getTodayDate();
 
+    // Determine whether prediction mode is enabled
+    const isPredictionMode =
+        searchParams.get("filter") === "predictable";
+
     function setSelectedDate(date: string) {
-        setSearchParams({ date }, { replace: true });
+        // Preserve existing URL parameters
+        const params = new URLSearchParams(searchParams);
+
+        params.set("date", date);
+        setSearchParams(params, { replace: true });
     }
+
     const [standingsData, setStandingsData] = useState<{
         season: number;
         teams: TeamRecord[];
     } | null>(null);
-    const season = getNBASeason(selectedDate);
-    const hasLiveGames = games.some(function (game) {
-        return game.status === "Live";
-    });
-    console.log("Has live games:", hasLiveGames);
 
-    // Load standings once
+    const season = getNBASeason(
+        isPredictionMode ? getTodayDate() : selectedDate
+    );
+
+    const hasLiveGames = games.some(
+        game => game.status === "Live"
+    );
+
+    const hasUnfinishedGames = games.some(
+        game => game.status !== "Final"
+    );
+
+    // Load standings for the current season
     useEffect(() => {
         let cancelled = false;
 
@@ -40,8 +84,8 @@ export default function GamesPage() {
 
                 if (!cancelled) {
                     setStandingsData({
-                        season: season,
-                        teams: data,
+                        season,
+                        teams: data
                     });
                 }
             } catch (error) {
@@ -58,7 +102,7 @@ export default function GamesPage() {
         };
     }, [season]);
 
-    // Load games when selected date changes
+    // Load games based on the current page mode
     useEffect(() => {
         let cancelled = false;
 
@@ -67,10 +111,20 @@ export default function GamesPage() {
                 setLoading(true);
                 setError(null);
 
-                const data = await getGamesByDate(selectedDate);
+                if (isPredictionMode) {
+                    // Load all available prediction games
+                    const data = await loadAvailablePredictions();
 
-                if (!cancelled) {
-                    setGames(data);
+                    if (!cancelled) {
+                        setPredictableGames(data);
+                    }
+                } else {
+                    // Load games for the selected date
+                    const data = await getGamesByDate(selectedDate);
+
+                    if (!cancelled) {
+                        setGames(data);
+                    }
                 }
             } catch (error) {
                 if (!cancelled) {
@@ -89,39 +143,61 @@ export default function GamesPage() {
         return () => {
             cancelled = true;
         };
-    }, [selectedDate]);
+    }, [selectedDate, isPredictionMode]);
 
-    const hasUnfinishedGames = games.some(function (game) {
-        return game.status !== "Final";
-    });
-
-    // Refresh games based on their status
+    // Refresh games based on the current mode
     useEffect(() => {
         if (loading || error) {
             return;
         }
 
         const today = getTodayDate();
-
         const isPastDate = selectedDate < today;
 
-        if (isPastDate && !hasUnfinishedGames) {
+        // Stop refreshing completed historical games
+        if (
+            !isPredictionMode &&
+            isPastDate &&
+            !hasUnfinishedGames
+        ) {
             return;
         }
 
-        const refreshInterval = hasLiveGames ? 15000 : 60000;
+        const refreshInterval = isPredictionMode
+            ? 60000
+            : hasLiveGames
+                ? 15000
+                : 60000;
 
         let cancelled = false;
+        let inFlight = false;
 
         async function refreshGames() {
-            try {
-                const data = await getGamesByDate(selectedDate);
+            // Prevent overlapping requests
+            if (cancelled || inFlight) {
+                return;
+            }
 
-                if (!cancelled) {
-                    setGames(data);
+            inFlight = true;
+
+            try {
+                if (isPredictionMode) {
+                    const data = await loadAvailablePredictions();
+
+                    if (!cancelled) {
+                        setPredictableGames(data);
+                    }
+                } else {
+                    const data = await getGamesByDate(selectedDate);
+
+                    if (!cancelled) {
+                        setGames(data);
+                    }
                 }
             } catch (error) {
                 console.error("Failed to refresh games:", error);
+            } finally {
+                inFlight = false;
             }
         }
 
@@ -135,31 +211,100 @@ export default function GamesPage() {
         };
     }, [
         selectedDate,
+        isPredictionMode,
         hasLiveGames,
         hasUnfinishedGames,
         loading,
-        error,
+        error
     ]);
-
-
 
     const standings =
         standingsData?.season === season
             ? standingsData.teams
             : [];
 
+    // Render a game card with an optional spread
+    function renderGameCard(game: Game, spreadHome?: number) {
+        const awayRecord = standings.find(
+            team => team.abbreviation === game.awayTeamAbbreviation
+        );
 
+        const homeRecord = standings.find(
+            team => team.abbreviation === game.homeTeamAbbreviation
+        );
+
+        return (
+            <GameCard
+                key={game.id}
+                spreadHome={spreadHome}
+                game={{
+                    ...game,
+                    awayTeamRecord: awayRecord
+                        ? `${awayRecord.wins}-${awayRecord.losses}`
+                        : undefined,
+                    homeTeamRecord: homeRecord
+                        ? `${homeRecord.wins}-${homeRecord.losses}`
+                        : undefined
+                }}
+            />
+        );
+    }
+
+    // Sort prediction games by tip-off time
+    const sortedPredictionGames = [...predictableGames].sort(
+        (a, b) =>
+            new Date(a.game.datetime).getTime() -
+            new Date(b.game.datetime).getTime()
+    );
+
+    // Group prediction games by local date
+    const groupedPredictionGames: Record<string, PredictableGame[]> = {};
+
+    for (const item of sortedPredictionGames) {
+        const date = formatPredictionDate(item.game.datetime);
+
+        if (!groupedPredictionGames[date]) {
+            groupedPredictionGames[date] = [];
+        }
+
+        groupedPredictionGames[date].push(item);
+    }
+
+    const displayedGames = isPredictionMode
+        ? predictableGames.map(item => item.game)
+        : games;
 
     return (
         <div>
-            <h1>NBA Games</h1>
+            {/* Render the header based on the current mode */}
+            {isPredictionMode ? (
+                <div className="mb-8 space-y-3">
+                    <Link
+                        to="/leaderboard"
+                        className="text-sm text-gray-400 hover:text-orange-400"
+                    >
+                        ← Back to Prediction Challenge
+                    </Link>
 
-            <WeekCalendar
-                selectedDate={selectedDate}
-                onDateChange={setSelectedDate}
-            />
+                    <h1 className="text-2xl font-bold text-white sm:text-3xl">
+                        Make a Prediction
+                    </h1>
 
+                    <p className="text-sm text-gray-400">
+                        Choose an available game and make your pick before tip-off.
+                    </p>
+                </div>
+            ) : (
+                <h1>NBA Games</h1>
+            )}
 
+            {/* Show the calendar only in regular games mode */}
+            {!isPredictionMode && (
+                <WeekCalendar
+                    selectedDate={selectedDate}
+                    onDateChange={setSelectedDate}
+                />
+            )}
 
             {loading ? (
                 <p className="py-10 text-center text-slate-400">
@@ -169,38 +314,41 @@ export default function GamesPage() {
                 <p className="py-10 text-center text-red-400">
                     {error}
                 </p>
-            ) : games.length === 0 ? (
+            ) : displayedGames.length === 0 ? (
                 <p className="py-10 text-center text-slate-400">
-                    No games scheduled for this date.
+                    {isPredictionMode
+                        ? "No games are currently available for prediction. Please check back later."
+                        : "No games scheduled for this date."}
                 </p>
+            ) : isPredictionMode ? (
+                <div className="space-y-8">
+                    {/* Display prediction games grouped by date */}
+                    {Object.entries(groupedPredictionGames).map(
+                        ([date, items]) => (
+                            <section key={date} className="space-y-4">
+                                <div className="flex flex-wrap items-center justify-between gap-2">
+                                    <h2 className="text-xl font-semibold text-white">
+                                        {date}
+                                    </h2>
+
+                                    <span className="text-sm text-gray-400">
+                                        {items.length} available {items.length === 1 ? "game" : "games"}
+                                    </span>
+                                </div>
+
+                                <div className="grid gap-6 lg:grid-cols-2">
+                                    {/* Pass game information and spread to the card */}
+                                    {items.map(item =>
+                                        renderGameCard(item.game, item.spreadHome)
+                                    )}
+                                </div>
+                            </section>
+                        )
+                    )}
+                </div>
             ) : (
                 <div className="grid gap-6 lg:grid-cols-2">
-                    {games.map((game) => {
-                        const awayRecord = standings.find(
-                            (team) =>
-                                team.abbreviation === game.awayTeamAbbreviation
-                        );
-
-                        const homeRecord = standings.find(
-                            (team) =>
-                                team.abbreviation === game.homeTeamAbbreviation
-                        );
-
-                        return (
-                            <GameCard
-                                key={game.id}
-                                game={{
-                                    ...game,
-                                    awayTeamRecord: awayRecord
-                                        ? `${awayRecord.wins}-${awayRecord.losses}`
-                                        : undefined,
-                                    homeTeamRecord: homeRecord
-                                        ? `${homeRecord.wins}-${homeRecord.losses}`
-                                        : undefined,
-                                }}
-                            />
-                        );
-                    })}
+                    {games.map(game => renderGameCard(game))}
                 </div>
             )}
         </div>

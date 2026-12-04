@@ -1,6 +1,5 @@
 import { useState } from "react";
-import { getTodayDate } from "../utils/dateUtils";
-
+import { getTodayDate, addDays } from "../utils/dateUtils";
 interface WeekCalendarProps {
     selectedDate: string;
     onDateChange: (date: string) => void;
@@ -31,9 +30,9 @@ export default function WeekCalendar({
                     ←
                 </button>
 
-                {/* Current month */}
+                {/* Display the month of the middle day of the week */}
                 <h2 className="text-lg font-semibold text-white">
-                    {formatMonth(weekStart)}
+                    {formatMonth(addDays(weekStart, 3))}
                 </h2>
 
                 {/* Today and next week */}
@@ -85,11 +84,6 @@ export default function WeekCalendar({
     );
 }
 
-function addDays(date: string, amount: number): string {
-    const result = new Date(`${date}T12:00:00Z`);
-    result.setUTCDate(result.getUTCDate() + amount);
-    return result.toISOString().slice(0, 10);
-}
 
 function getStartOfWeek(date: string): string {
     const day = new Date(`${date}T12:00:00Z`).getUTCDay();

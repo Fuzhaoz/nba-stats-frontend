@@ -43,4 +43,5 @@ export interface GameDetail {
     game: Game;
     matchup: GameMatchup | null;
     spreadHome: number | null;
+    predictionOpen: boolean;
 }
