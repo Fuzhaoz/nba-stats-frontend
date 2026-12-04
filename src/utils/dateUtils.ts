@@ -64,3 +64,9 @@ export function getCurrentSeason(): number {
 
     return month >= 10 ? year : year - 1;
 }
+// Add or subtract days from a calendar date
+export function addDays(date: string, amount: number): string {
+    const result = new Date(`${date}T12:00:00Z`);
+    result.setUTCDate(result.getUTCDate() + amount);
+    return result.toISOString().slice(0, 10);
+}

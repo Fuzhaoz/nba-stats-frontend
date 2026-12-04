@@ -8,6 +8,7 @@ const navigation = [
     { label: "Standings", path: "/standings" },
     { label: "Teams", path: "/teams" },
     { label: "Players", path: "/players" },
+    { label: "Prediction Challenge", path: "/leaderboard" },
 ];
 
 export default function Navbar() {
@@ -73,7 +74,19 @@ export default function Navbar() {
                         </NavLink>
 
                     ))}
-
+                    {/* Display personal navigation for authenticated users */}
+                    {isAuthenticated && (
+                        <NavLink
+                            to="/my-predictions"
+                            className={({ isActive }) =>
+                                isActive
+                                    ? "font-semibold text-orange-400"
+                                    : "text-slate-400 transition hover:text-white"
+                            }
+                        >
+                            My Predictions
+                        </NavLink>
+                    )}
                 </div>
 
                 {/* Authentication section */}

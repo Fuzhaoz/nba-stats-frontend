@@ -1,4 +1,4 @@
-import type { Game } from "../types/game";
+import type { Game, PredictableGame } from "../types/game";
 import type { BoxScore } from "../types/boxScore";
 import type { GameDetail, GameMatchup } from "../types/gameDetail";
 import { apiRequest } from "./apiClient";
@@ -8,6 +8,7 @@ import {
 } from "../utils/dateUtils";
 
 interface GameDTO {
+
     gameId: number;
     date: string;
     status: string;
@@ -46,11 +47,17 @@ interface GameDTO {
     period: number | null;
     time: string | null;
 }
+// Raw predictable game response from the backend
+interface PredictableGameDTO {
+    game: GameDTO;
+    spreadHome: number;
+}
 
 interface GameDetailDTO {
     game: GameDTO;
     matchup: GameMatchup | null;
     spreadHome: number | null;
+    predictionOpen: boolean;
 }
 
 const BASE_URL = "/api/games";
@@ -146,7 +153,8 @@ export async function getGameDetail(
     return {
         game: mapGame(data.game),
         matchup: data.matchup,
-        spreadHome: data.spreadHome
+        spreadHome: data.spreadHome,
+        predictionOpen: data.predictionOpen
     };
 }
 
@@ -157,4 +165,21 @@ export async function getBoxScore(
     return apiRequest<BoxScore[]>(
         `${BASE_URL}/${gameId}/box-score`
     );
+}
+
+export async function getPredictableGames(
+    from: string,
+    to: string
+): Promise<PredictableGame[]> {
+
+    // Fetch predictable games from the backend
+    const data = await apiRequest<PredictableGameDTO[]>(
+        `${BASE_URL}/predictable?from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}`
+    );
+
+    // Convert backend DTOs into frontend models
+    return data.map(item => ({
+        game: mapGame(item.game),
+        spreadHome: item.spreadHome
+    }));
 }
