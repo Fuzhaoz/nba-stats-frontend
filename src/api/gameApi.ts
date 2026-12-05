@@ -1,4 +1,3 @@
-import type { Game, PredictableGame } from "../types/game";
 import type { BoxScore } from "../types/boxScore";
 import type { GameDetail, GameMatchup } from "../types/gameDetail";
 import { apiRequest } from "./apiClient";
@@ -6,6 +5,7 @@ import {
     getTodayDate,
     getLocalDateRange
 } from "../utils/dateUtils";
+import type { Game, PredictableGame, SeasonType } from "../types/game";
 
 interface GameDTO {
 
@@ -42,6 +42,9 @@ interface GameDTO {
     visitorOt3: number | null;
 
     postseason: boolean | null;
+    // Game classification from the backend
+    seasonType: SeasonType | null;
+    istStage: string | null;
     winner: string | null;
     boxScoreSynced: boolean | null;
     period: number | null;
@@ -126,6 +129,8 @@ function mapGame(game: GameDTO): Game {
         awayOt3: game.visitorOt3,
 
         postseason: game.postseason,
+        seasonType: game.seasonType,
+        istStage: game.istStage,
         winner: game.winner,
         boxScoreSynced: game.boxScoreSynced
     };

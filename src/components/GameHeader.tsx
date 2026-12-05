@@ -2,7 +2,11 @@ import type { Game } from "../types/game";
 import { getTeamLogo } from "../utils/teamUtils";
 import { formatGameTime } from "../utils/dateUtils";
 import { formatGameDate } from "../utils/dateUtils";
-import { formatGameClock } from "../utils/gameUtils";
+import {
+    formatGameClock,
+    getGameStageLabel
+} from "../utils/gameUtils";
+
 interface GameHeaderProps {
     game: Game;
 }
@@ -16,6 +20,13 @@ export default function GameHeader({ game }: GameHeaderProps) {
     const isPostponed = game.status === "Postponed";
 
     const gameClock = formatGameClock(game);
+
+    // Determine the game stage label
+    const stageLabel =
+        getGameStageLabel(game) ??
+        (game.postseason ? "Playoffs" : "Regular Season");
+
+
 
     const homeWins =
         isFinal &&
@@ -34,15 +45,15 @@ export default function GameHeader({ game }: GameHeaderProps) {
 
             {/* Game information */}
             <div className="mb-6 flex items-center justify-between">
+                {/* Display the game date and stage */}
                 <div className="text-sm text-gray-400">
-                    {formatGameDate(game.datetime)} · {game.postseason ? "Playoffs" : "Regular Season"}
+                    {formatGameDate(game.datetime)} · {stageLabel}
                 </div>
 
-                <span className={`text-sm font-semibold ${
-                    game.status === "Live"
-                        ? "text-red-500"
-                        : "text-gray-400"
-                }`}>
+                <span className={`text-sm font-semibold ${game.status === "Live"
+                    ? "text-red-500"
+                    : "text-gray-400"
+                    }`}>
                     {game.status.toUpperCase()}
                 </span>
             </div>
@@ -71,7 +82,7 @@ export default function GameHeader({ game }: GameHeaderProps) {
                 <div className="flex flex-col items-center gap-2">
                     {isPostponed ? (
                         <span className="text-xl font-semibold text-gray-400">
-                                  Postponed
+                            Postponed
                         </span>
                     ) : isUpcoming ? (
                         <>
@@ -106,8 +117,8 @@ export default function GameHeader({ game }: GameHeaderProps) {
                     )}
                     {gameClock && (
                         <span className="text-sm font-medium text-orange-400">
-        {gameClock}
-    </span>
+                            {gameClock}
+                        </span>
                     )}
                 </div>
 
