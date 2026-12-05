@@ -30,3 +30,29 @@ export function formatGameClock(game: Game): string {
 
     return `${periodLabel} ${game.time}`;
 }
+
+// Return a label for special NBA games
+export function getGameStageLabel(game: Game): string | null {
+
+    // NBA Cup games with a specific stage
+    if (game.istStage) {
+        return `NBA Cup · ${game.istStage}`;
+    }
+
+    switch (game.seasonType) {
+        case "IST":
+            return "NBA Cup";
+
+        case "PLAY_IN":
+            return "Play-In Tournament";
+
+        case "PLAYOFFS":
+            return "NBA Playoffs";
+
+        case "PRESEASON":
+            return "Preseason";
+
+        default:
+            return null;
+    }
+}

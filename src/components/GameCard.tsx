@@ -3,7 +3,10 @@ import type { Game } from "../types/game";
 import { formatGameTime } from "../utils/dateUtils";
 import { getTeamLogo } from "../utils/teamUtils";
 import { Link, useLocation } from "react-router-dom";
-import { formatGameClock } from "../utils/gameUtils";
+import {
+    formatGameClock,
+    getGameStageLabel
+} from "../utils/gameUtils";
 
 
 interface GameCardProps {
@@ -11,10 +14,12 @@ interface GameCardProps {
     spreadHome?: number;
 }
 
-export default function GameCard({  game,
-                                     spreadHome }: GameCardProps) {
+export default function GameCard({ game,
+    spreadHome }: GameCardProps) {
     const location = useLocation();
     const gameClock = formatGameClock(game);
+    // Get the special game stage label
+    const stageLabel = getGameStageLabel(game);
     const isPostponed = game.status === "Postponed";
     // Calculate the away team's spread
     const spreadAway =
@@ -36,13 +41,21 @@ export default function GameCard({  game,
             className="block rounded-xl border border-slate-800 bg-slate-900 p-6 transition-colors hover:border-orange-500 hover:bg-slate-800"
         >
 
-            {/* Game status */}
-            <div className="mb-5 flex justify-end">
-               <span className={`text-sm font-semibold ${
-                   isPostponed ? "text-slate-400" : "text-orange-400"
-               }`}>
+            <div className="mb-5 flex items-start gap-2">
+
+                {/* Display the label only for special games */}
+                {stageLabel && (
+                    <span className="text-xs font-semibold text-amber-400">
+                        {stageLabel}
+                    </span>
+                )}
+
+                {/* Game status */}
+                <span className={`ml-auto shrink-0 text-sm font-semibold ${isPostponed ? "text-slate-400" : "text-orange-40f0"
+                    }`}>
                     {game.status}
-               </span>
+                </span>
+
             </div>
 
             <div className="grid grid-cols-3 items-center gap-3">

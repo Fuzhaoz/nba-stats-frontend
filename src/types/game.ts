@@ -1,3 +1,12 @@
+// Supported NBA season types
+export type SeasonType =
+    | "PRESEASON"
+    | "REGULAR"
+    | "IST"
+    | "PLAY_IN"
+    | "PLAYOFFS";
+
+
 export interface Game {
     id: number;
     date: string;
@@ -15,6 +24,10 @@ export interface Game {
     awayTeamRecord?: string;
     homeTeamId: number;
     visitorTeamId: number;
+    // Game classification and NBA Cup stage
+    seasonType: SeasonType | null;
+    istStage: string | null;
+
     // Quarter scores
     homeQ1: number | null;
     homeQ2: number | null;

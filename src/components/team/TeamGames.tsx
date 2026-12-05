@@ -5,6 +5,7 @@ import type { Game } from "../../types/game";
 import { formatGameDate } from "../../utils/dateUtils";
 import { Link, useLocation } from "react-router-dom";
 
+
 interface TeamGamesProps {
     teamId: number;
     season: number;

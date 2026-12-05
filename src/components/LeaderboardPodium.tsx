@@ -1,4 +1,5 @@
 import type { LeaderboardResponse } from "../types/prediction";
+import { Trophy } from "lucide-react";
 
 // Define the data required by the podium
 interface LeaderboardPodiumProps {
@@ -43,9 +44,14 @@ export default function LeaderboardPodium({
                                     flex flex-col items-center
                                     justify-center text-center gap-3"
                             >
-                                <p className="text-2xl font-bold text-gray-500">
-                                    #{rank}
-                                </p>
+                                {/* Unclaimed rank with trophy icon */}
+                                <div className="flex items-center justify-center gap-2 text-gray-500">
+                                    <Trophy className="w-5 h-5 sm:w-7 sm:h-7" />
+
+                                    <span className="text-2xl font-bold">
+                                        #{rank}
+                                    </span>
+                                </div>
 
                                 <p className="text-sm text-gray-500">
                                     Unclaimed
@@ -62,10 +68,14 @@ export default function LeaderboardPodium({
                                 p-3 sm:p-6 flex flex-col items-center
                                 text-center gap-3 ${rankStyles[rank]}`}
                         >
-                            {/* Rank */}
-                            <span className="text-2xl sm:text-3xl font-bold">
-                                #{player.rank}
-                            </span>
+                            {/* Rank with trophy icon */}
+                            <div className="flex items-center justify-center gap-2">
+                                <Trophy className="w-5 h-5 sm:w-7 sm:h-7" />
+
+                                <span className="text-2xl sm:text-3xl font-bold">
+                                    #{player.rank}
+                                </span>
+                            </div>
 
                             {/* Player avatar */}
                             <div className="w-12 h-12 sm:w-16 sm:h-16
