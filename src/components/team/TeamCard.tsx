@@ -26,11 +26,12 @@ export default function TeamCard({ team }: TeamCardProps) {
                 className="h-16 w-16 object-contain sm:h-24 sm:w-24"
             />
 
-            <h2 className="text-center text-sm font-semibold text-white
-                           sm:text-lg">
+            {/* Reserve two lines for every team name */}
+            <h2 className="flex min-h-10 items-center justify-center
+               text-center text-sm font-semibold text-white
+               sm:min-h-14 sm:text-lg">
                 {team.fullName}
             </h2>
-
             <p className="text-center text-xs text-gray-400 sm:text-sm">
                 {team.conference} · {team.division}
             </p>

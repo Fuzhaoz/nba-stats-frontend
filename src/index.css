@@ -1,5 +1,14 @@
-
 @import "tailwindcss";
+
+
+/* Global typography scale */
+@theme {
+  --text-xs: 0.8125rem;
+  --text-sm: 0.9375rem;
+  --text-base: 1.0625rem;
+  --text-lg: 1.1875rem;
+  --text-xl: 1.3125rem;
+}
 
 :root {
   font-family: Inter, Arial, sans-serif;
@@ -15,6 +24,7 @@ body {
 * {
   box-sizing: border-box;
 }
+
 /* Global scrollbar styling */
 ::-webkit-scrollbar {
   width: 8px;
@@ -33,4 +43,78 @@ body {
 
 ::-webkit-scrollbar-thumb:hover {
   background: #fb923c;
+}
+
+/* COURTSIDE calendar theme */
+.courtside-calendar {
+  --rdp-accent-color: #f97316;
+  --rdp-accent-background-color: #1e293b;
+  --rdp-day-height: 36px;
+  --rdp-day-width: 36px;
+  --rdp-day_button-height: 34px;
+  --rdp-day_button-width: 34px;
+
+  color: #e2e8f0;
+  font-size: 14px;
+  color-scheme: dark;
+}
+
+/* Selected date */
+.courtside-calendar .rdp-selected .rdp-day_button {
+  background-color: #f97316;
+  border: none;
+  color: white;
+  font-weight: 600;
+  border-radius: 8px;
+}
+
+/* Today's date */
+.courtside-calendar .rdp-today:not(.rdp-selected) {
+  color: #f97316;
+  font-weight: 700;
+}
+
+/* Date hover */
+.courtside-calendar .rdp-day_button:hover {
+  background-color: #334155;
+  border-radius: 8px;
+}
+
+.courtside-calendar .rdp-selected .rdp-day_button:hover {
+  background-color: #ea580c;
+}
+
+/* Weekday labels */
+.courtside-calendar .rdp-weekday {
+  color: #94a3b8;
+  font-size: 12px;
+}
+
+/* Dates outside the current month */
+.courtside-calendar .rdp-outside {
+  color: #64748b;
+  opacity: 0.5;
+}
+
+/* Month and year dropdowns */
+.courtside-calendar .rdp-dropdown {
+  background-color: #0f172a;
+  color: #e2e8f0;
+}
+
+.courtside-calendar .rdp-dropdown option {
+  background-color: #0f172a;
+  color: #e2e8f0;
+}
+
+/* Orange navigation arrows */
+.courtside-calendar .rdp-chevron {
+  fill: #f97316;
+}
+
+/* Navigation button hover */
+.courtside-calendar .rdp-button_previous:hover,
+.courtside-calendar .rdp-button_next:hover {
+  background-color: #1e293b;
+  border-radius: 8px;
 }
