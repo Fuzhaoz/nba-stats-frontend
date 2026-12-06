@@ -295,7 +295,7 @@ export default function GamesPage() {
                     </p>
                 </div>
             ) : (
-                <h1>NBA Games</h1>
+                <h1></h1>
             )}
 
             {/* Show the calendar only in regular games mode */}
