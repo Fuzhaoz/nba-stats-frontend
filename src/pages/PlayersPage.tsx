@@ -8,6 +8,9 @@ import PlayerCard from "../components/player/PlayerCard";
 import { getAllTeams } from "../api/teamApi";
 import type { Team } from "../api/teamApi";
 import { Link } from "react-router-dom";
+import { FavoriteButton } from "../components/FavoriteButton";
+import { useFavorites } from "../hooks/useFavorites";
+import { useAuth } from "../hooks/useAuth";
 
 export default function PlayersPage() {
 
@@ -27,6 +30,17 @@ export default function PlayersPage() {
     const [searchError, setSearchError] = useState<string | null>(null);
 
     const pageSize = 24;
+    // Access authentication and favorite players
+    const { isAuthenticated } = useAuth();
+
+    const {
+        favoritePlayers,
+        loading: favoritesLoading,
+        error: favoritesError
+    } = useFavorites();
+
+    // Track whether the favorites filter is selected
+    const [favoritesOnly, setFavoritesOnly] = useState(false);
 
     useEffect(() => {
 
@@ -141,6 +155,24 @@ export default function PlayersPage() {
 
     }, [searchTerm]);
 
+    // Determine the active display mode
+    const isFavoritesMode = isAuthenticated && favoritesOnly;
+
+    // Select the appropriate player list
+    const displayedPlayers = isFavoritesMode
+        ? favoritePlayers.filter(
+            player => teamId === undefined || player.teamId === teamId
+        )
+        : players;
+    // Select loading and error states for the current mode
+    const displayLoading = isFavoritesMode
+        ? favoritesLoading
+        : loading;
+
+    const displayError = isFavoritesMode
+        ? favoritesError
+        : error;
+
     return (
         <section className="space-y-6">
             <div>
@@ -148,7 +180,9 @@ export default function PlayersPage() {
                     Players
                 </h1>
                 <p className="mt-2 text-sm text-gray-400">
-                    {totalElements} players
+                    {isFavoritesMode
+                        ? displayedPlayers.length
+                        : totalElements} players
                 </p>
             </div>
             <div className="flex flex-wrap items-center gap-4">
@@ -180,6 +214,8 @@ export default function PlayersPage() {
                         </option>
                     ))}
                 </select>
+                
+
                 <div className="relative w-full sm:w-80">
 
                     <input
@@ -248,32 +284,56 @@ export default function PlayersPage() {
 
                         </div>
                     )}
-
+                    
                 </div>
-
+                {isAuthenticated && (
+                    <button
+                        type="button"
+                        onClick={() => setFavoritesOnly(prev => !prev)}
+                        className={`sm:ml-auto cursor-pointer rounded-lg
+                px-4 py-2.5 text-sm font-medium transition-colors ${isFavoritesMode
+                                ? "bg-orange-500 text-white"
+                                : "bg-gray-800 text-gray-400 hover:text-white"
+                            }`}
+                    >
+                        ★ Favorites
+                    </button>
+                )}
             </div>
-            {loading ? (
+            {displayLoading ? (
                 <p className="text-gray-400">Loading players...</p>
-            ) : error ? (
+            ) : displayError ? (
                 <p className="text-red-400">{error}</p>
-            ) : players.length === 0 ? (
+                ) : displayedPlayers.length === 0 ? (
                 <p className="text-gray-400">
                     No players found.
                 </p>
             ) : (
                 <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-                    {players.map((player) => (
-                        <Link
-                            key={player.playerId}
-                            to={`/players/${player.playerId}`}
-                            className="block cursor-pointer"
-                        >
-                            <PlayerCard player={player} />
-                        </Link>
-                    ))}
+                                {displayedPlayers.map((player) => (
+                                    <div key={player.playerId} className="relative">
+
+                                        {/* Favorite button in the top-right corner */}
+                                        <div className="absolute right-2 top-2 z-10">
+                                            <FavoriteButton
+                                                type="player"
+                                                id={player.playerId}
+                                            />
+                                        </div>
+
+                                        {/* Navigate to the player detail page */}
+                                        <Link
+                                            to={`/players/${player.playerId}`}
+                                            className="block cursor-pointer"
+                                        >
+                                            <PlayerCard player={player} />
+                                        </Link>
+
+                                    </div>
+                                ))}
                 </div>
             )}
-            {!loading && !error && totalPages > 0 && (
+            {!isFavoritesMode && !loading && !error && totalPages > 0 && (
                 <div className="flex items-center justify-center gap-4">
 
                     <button

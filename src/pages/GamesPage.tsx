@@ -6,6 +6,8 @@ import GameCard from "../components/GameCard";
 import WeekCalendar from "../components/WeekCalendar";
 import type { Game, PredictableGame } from "../types/game";
 import type { TeamRecord } from "../api/standingsApi";
+import { useFavorites } from "../hooks/useFavorites";
+import { sortFavoriteGames } from "../utils/favoriteUtils";
 import {
     getTodayDate,
     getNBASeason,
@@ -34,6 +36,9 @@ function formatPredictionDate(datetime: string): string {
 }
 
 export default function GamesPage() {
+
+    // Access the favorite team checker
+    const { isFavoriteTeam } = useFavorites();
     const [games, setGames] = useState<Game[]>([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
@@ -274,6 +279,11 @@ export default function GamesPage() {
         ? predictableGames.map(item => item.game)
         : games;
 
+    const sortedGames = sortFavoriteGames(
+        games,
+        isFavoriteTeam
+    );
+
     return (
         <div>
             {/* Render the header based on the current mode */}
@@ -348,7 +358,8 @@ export default function GamesPage() {
                 </div>
             ) : (
                 <div className="grid gap-6 lg:grid-cols-2">
-                    {games.map(game => renderGameCard(game))}
+                    {/* Render favorite games first */}
+                    {sortedGames.map(game => renderGameCard(game))}
                 </div>
             )}
         </div>

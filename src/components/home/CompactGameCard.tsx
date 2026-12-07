@@ -6,6 +6,8 @@ import {
     getGameStageLabel
 } from "../../utils/gameUtils";
 import { Link, useLocation } from "react-router-dom";
+import { Star } from "lucide-react";
+import { useFavorites } from "../../hooks/useFavorites";
 
 interface CompactGameCardProps {
     game: Game;
@@ -14,6 +16,8 @@ interface CompactGameCardProps {
 export default function CompactGameCard({
     game
 }: CompactGameCardProps) {
+
+    const { isFavoriteTeam } = useFavorites();
 
     // Determine whether scores should be displayed
     const showScore =
@@ -61,7 +65,19 @@ export default function CompactGameCard({
 
                 <div>
                     <p className="font-semibold">
-                        {game.awayTeam}
+                        <p className="flex items-center gap-2 font-semibold">
+                            {game.awayTeam}
+
+                            {/* Highlight the favorite away team */}
+                            {isFavoriteTeam(game.visitorTeamId) && (
+                                <Star
+                                    size={14}
+                                    className="shrink-0 text-orange-500"
+                                    fill="currentColor"
+                                    aria-label="Favorite team"
+                                />
+                            )}
+                        </p>
                     </p>
                     <p className="text-xs text-slate-400">
                         {game.awayTeamRecord ?? "--"}
@@ -85,8 +101,18 @@ export default function CompactGameCard({
                 />
 
                 <div>
-                    <p className="font-semibold">
+                    <p className="flex items-center gap-2 font-semibold">
                         {game.homeTeam}
+
+                        {/* Highlight the favorite home team */}
+                        {isFavoriteTeam(game.homeTeamId) && (
+                            <Star
+                                size={14}
+                                className="shrink-0 text-orange-500"
+                                fill="currentColor"
+                                aria-label="Favorite team"
+                            />
+                        )}
                     </p>
                     <p className="text-xs text-slate-400">
                         {game.homeTeamRecord ?? "--"}
