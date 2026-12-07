@@ -11,6 +11,7 @@ import { getRecentGames } from "../api/teamApi";
 import type { RecentGame } from "../api/teamApi";
 import TeamStatistics from "../components/team/TeamStatistics";
 import TeamRecentGames from "../components/team/TeamRecentGames";
+import { FavoriteButton } from "../components/FavoriteButton";
 import {
     useParams,
     useSearchParams,
@@ -137,7 +138,12 @@ export default function TeamDetailPage() {
 
 
             {/* Team Header */}
-            <section className="rounded-2xl border border-gray-800 bg-gray-900 p-6">
+            <section className="relative rounded-2xl border border-gray-800 bg-gray-900 p-6">
+
+                {/* Favorite button */}
+                <div className="absolute right-3 top-3 z-10">
+                    <FavoriteButton type="team" id={team.teamId} />
+                </div>
 
                 {/* Breadcrumb */}
                 <p className="mb-6 text-xs font-medium uppercase tracking-widest text-gray-500">
@@ -156,6 +162,7 @@ export default function TeamDetailPage() {
                     </div>
 
                     <div className="flex-1">
+                        {/* Team name and favorite button */}
                         <h1 className="text-3xl font-bold tracking-tight text-white md:text-4xl">
                             {team.teamName}
                         </h1>

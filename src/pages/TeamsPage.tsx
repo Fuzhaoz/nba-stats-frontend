@@ -3,20 +3,27 @@ import { getAllTeams } from "../api/teamApi";
 import type { Team } from "../api/teamApi";
 import TeamCard from "../components/team/TeamCard";
 import { useSearchParams } from "react-router-dom";
+import { useFavorites } from "../hooks/useFavorites";
+import { useAuth } from "../hooks/useAuth";
 
 export default function TeamsPage() {
+    type Conference = "All" | "East" | "West" | "Favorites";
+
     const [teams, setTeams] = useState<Team[]>([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
     const [searchParams, setSearchParams] = useSearchParams();
-
-    type Conference = "All" | "East" | "West";
-
+   
+    // Access favorite data and authentication status
+    const { isFavoriteTeam } = useFavorites();
+    const { isAuthenticated } = useAuth();
 
     const conferenceParam = searchParams.get("conference");
 
     const conference: Conference =
-        conferenceParam === "East" || conferenceParam === "West"
+        conferenceParam === "East" ||
+            conferenceParam === "West" ||
+            (conferenceParam === "Favorites" && isAuthenticated)
             ? conferenceParam
             : "All";
 
@@ -56,11 +63,16 @@ export default function TeamsPage() {
     }, []);
 
 
-    const filteredTeams = teams.filter(
-        team =>
-            conference === "All" ||
-            team.conference === conference
-    );
+    // Filter teams based on the selected category
+    const filteredTeams = teams.filter(team => {
+
+        if (conference === "Favorites") {
+            return isFavoriteTeam(team.teamId);
+        }
+
+        return conference === "All" ||
+            team.conference === conference;
+    });
 
     if (loading) {
         return <p className="text-gray-400">Loading teams...</p>;
@@ -79,7 +91,9 @@ export default function TeamsPage() {
 
             </div>
             <div className="flex flex-wrap gap-2">
-                {(["All", "East", "West"] as const).map(value => (
+                {(["All", "East", "West", "Favorites"] as const)
+                    .filter(value => value !== "Favorites" || isAuthenticated)
+                    .map(value => (
                     <button
                         key={value}
                         type="button"

@@ -1,7 +1,7 @@
 import { Link, useLocation } from "react-router-dom";
 import type { Team } from "../../api/teamApi";
 import { getTeamLogo } from "../../utils/teamUtils";
-
+import { FavoriteButton } from "../FavoriteButton";
 interface TeamCardProps {
     team: Team;
 }
@@ -10,6 +10,14 @@ export default function TeamCard({ team }: TeamCardProps) {
     const location = useLocation();
 
     return (
+
+        <div className="relative">
+        {/* Favorite button in the top-right corner */ }
+            {/* Favorite button in the top-right corner */}
+            <div className="absolute right-2 top-2 z-10">
+                <FavoriteButton type="team" id={team.teamId} />
+            </div>
+
         <Link
             to={`/teams/${team.teamId}`}
             state={{
@@ -36,5 +44,6 @@ export default function TeamCard({ team }: TeamCardProps) {
                 {team.conference} · {team.division}
             </p>
         </Link>
+        </div>
     );
 }

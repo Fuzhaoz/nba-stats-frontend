@@ -6,6 +6,9 @@ import { Link } from "react-router-dom";
 import { getStandings } from "../../api/standingsApi";
 import type { TeamRecord } from "../../api/standingsApi";
 import { getTodayDate, getNBASeason } from "../../utils/dateUtils";
+import { useFavorites } from "../../hooks/useFavorites";
+import { sortFavoriteGames } from "../../utils/favoriteUtils";
+
 export default function TodayGames() {
 
     // Store today's games
@@ -21,6 +24,7 @@ export default function TodayGames() {
     // Determine the current NBA season
     const season = getNBASeason(getTodayDate());
 
+    const { isFavoriteTeam } = useFavorites();
     useEffect(() => {
 
         let cancelled = false;
@@ -106,6 +110,10 @@ export default function TodayGames() {
             ? `${team.wins}-${team.losses}`
             : undefined;
     }
+    const sortedGames = sortFavoriteGames(
+        games,
+        isFavoriteTeam
+    );
 
     return (
         <section>
@@ -143,8 +151,8 @@ export default function TodayGames() {
 
             {/* Render today's games */}
             {!loading && !error && (
-                <div className="space-y-3">
-                    {games.slice(0, 5).map(game => (
+                <div className="max-h-[460px] space-y-3 overflow-y-auto pr-2">
+                    {sortedGames.map(game => (
                         <CompactGameCard
                             key={game.id}
                             game={{

@@ -5,7 +5,7 @@ import {
     getTeamLogo,
     getTeamColor
 } from "../../utils/teamUtils";
-
+import { FavoriteButton } from "../FavoriteButton";
 interface PlayerHeaderProps {
     player: Player;
 }
@@ -74,6 +74,15 @@ export default function PlayerHeader({
 
             {/* Player hero section */}
             <div className="relative isolate overflow-hidden">
+
+                {/* Favorite player button */}
+                <div className="absolute right-3 top-3 z-20
+                rounded-full bg-slate-950/70">
+                    <FavoriteButton
+                        type="player"
+                        id={player.playerId}
+                    />
+                </div>
 
                 {/* Background team watermark */}
                 {teamLogo && (

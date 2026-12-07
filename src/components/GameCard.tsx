@@ -3,6 +3,8 @@ import type { Game } from "../types/game";
 import { formatGameTime } from "../utils/dateUtils";
 import { getTeamLogo } from "../utils/teamUtils";
 import { Link, useLocation } from "react-router-dom";
+import { Star } from "lucide-react";
+import { useFavorites } from "../hooks/useFavorites";
 import {
     formatGameClock,
     getGameStageLabel
@@ -16,6 +18,9 @@ interface GameCardProps {
 
 export default function GameCard({ game,
     spreadHome }: GameCardProps) {
+
+    // Access the favorite team checker
+    const { isFavoriteTeam } = useFavorites();
     const location = useLocation();
     const gameClock = formatGameClock(game);
     // Get the special game stage label
@@ -68,8 +73,18 @@ export default function GameCard({ game,
                         className="h-16 w-16 bg-transparent object-contain"
                     />
 
-                    <p className="text-sm font-medium text-white">
+                    <p className="flex items-center justify-center gap-1 text-sm font-medium text-white">
                         {game.awayTeam}
+
+                        {/* Highlight the favorite away team */}
+                        {isFavoriteTeam(game.visitorTeamId) && (
+                            <Star
+                                size={14}
+                                className="shrink-0 text-orange-500"
+                                fill="currentColor"
+                                aria-label="Favorite team"
+                            />
+                        )}
                     </p>
 
                     <p className="text-sm text-slate-400">
@@ -116,8 +131,18 @@ export default function GameCard({ game,
                         className="h-16 w-16 bg-transparent object-contain"
                     />
 
-                    <p className="text-sm font-medium text-white">
+                    <p className="flex items-center justify-center gap-1 text-sm font-medium text-white">
                         {game.homeTeam}
+
+                        {/* Highlight the favorite home team */}
+                        {isFavoriteTeam(game.homeTeamId) && (
+                            <Star
+                                size={14}
+                                className="shrink-0 text-orange-500"
+                                fill="currentColor"
+                                aria-label="Favorite team"
+                            />
+                        )}
                     </p>
 
                     <p className="text-sm text-slate-400">
