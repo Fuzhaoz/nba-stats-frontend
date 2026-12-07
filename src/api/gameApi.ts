@@ -6,6 +6,7 @@ import {
     getLocalDateRange
 } from "../utils/dateUtils";
 import type { Game, PredictableGame, SeasonType } from "../types/game";
+import type { PlayerInjury } from "../types/playerInjury";
 
 interface GameDTO {
 
@@ -32,7 +33,7 @@ interface GameDTO {
     visitorQ3: number | null;
     visitorQ4: number | null;
 
-// Overtime scores
+    // Overtime scores
     homeOt1: number | null;
     homeOt2: number | null;
     homeOt3: number | null;
@@ -61,6 +62,8 @@ interface GameDetailDTO {
     matchup: GameMatchup | null;
     spreadHome: number | null;
     predictionOpen: boolean;
+    homeInjuries: PlayerInjury[];
+    visitorInjuries: PlayerInjury[];
 }
 
 const BASE_URL = "/api/games";
@@ -147,6 +150,7 @@ export async function getTeamGames(
 
     return data.map(mapGame);
 }
+// Fetch game details and map the backend response to the frontend model
 export async function getGameDetail(
     gameId: number
 ): Promise<GameDetail> {
@@ -159,7 +163,9 @@ export async function getGameDetail(
         game: mapGame(data.game),
         matchup: data.matchup,
         spreadHome: data.spreadHome,
-        predictionOpen: data.predictionOpen
+        predictionOpen: data.predictionOpen,
+        homeInjuries: data.homeInjuries,
+        visitorInjuries: data.visitorInjuries
     };
 }
 

@@ -11,6 +11,8 @@ import MatchupAnalyzer from "../components/MatchupAnalyzer";
 import BoxScore from "../components/BoxScore";
 import PredictionCard from "../components/PredictionCard";
 import BackButton from "../components/BackButton";
+import InjuryReport from "../components/InjuryReport";
+
 export default function GameDetailPage() {
     const { gameId } = useParams<{ gameId: string }>();
 
@@ -178,6 +180,16 @@ export default function GameDetailPage() {
             <QuarterScores game={game} />
 
             <MatchupAnalyzer matchup={detail.matchup} />
+
+            {/* Display injury reports for upcoming games */}
+            {game.status === "Upcoming" && (
+                <InjuryReport
+                    homeTeamName={game.homeTeam}
+                    visitorTeamName={game.awayTeam}
+                    homeInjuries={detail.homeInjuries}
+                    visitorInjuries={detail.visitorInjuries}
+                />
+            )}
 
             <PredictionCard
                 key={game.id}

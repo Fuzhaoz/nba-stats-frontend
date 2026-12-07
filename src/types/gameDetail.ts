@@ -1,5 +1,5 @@
 import type { Game } from "./game";
-
+import type { PlayerInjury } from "./playerInjury";
 export interface TeamMatchup {
     teamId: number;
     teamName: string;
@@ -44,4 +44,7 @@ export interface GameDetail {
     matchup: GameMatchup | null;
     spreadHome: number | null;
     predictionOpen: boolean;
+    // Injury reports
+    homeInjuries: PlayerInjury[];
+    visitorInjuries: PlayerInjury[];
 }
