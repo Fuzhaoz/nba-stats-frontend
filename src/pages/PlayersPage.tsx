@@ -75,7 +75,7 @@ export default function PlayersPage() {
                 setLoading(true);
                 setError(null);
 
-                const data = await getActivePlayers( page,
+                const data = await getActivePlayers(page,
                     pageSize,
                     teamId);
 
@@ -214,7 +214,7 @@ export default function PlayersPage() {
                         </option>
                     ))}
                 </select>
-                
+
 
                 <div className="relative w-full sm:w-80">
 
@@ -284,7 +284,7 @@ export default function PlayersPage() {
 
                         </div>
                     )}
-                    
+
                 </div>
                 {isAuthenticated && (
                     <button
@@ -303,34 +303,34 @@ export default function PlayersPage() {
             {displayLoading ? (
                 <p className="text-gray-400">Loading players...</p>
             ) : displayError ? (
-                <p className="text-red-400">{error}</p>
-                ) : displayedPlayers.length === 0 ? (
+                <p className="text-red-400">{displayError}</p>
+            ) : displayedPlayers.length === 0 ? (
                 <p className="text-gray-400">
                     No players found.
                 </p>
             ) : (
                 <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-                                {displayedPlayers.map((player) => (
-                                    <div key={player.playerId} className="relative">
+                    {displayedPlayers.map((player) => (
+                        <div key={player.playerId} className="relative">
 
-                                        {/* Favorite button in the top-right corner */}
-                                        <div className="absolute right-2 top-2 z-10">
-                                            <FavoriteButton
-                                                type="player"
-                                                id={player.playerId}
-                                            />
-                                        </div>
+                            {/* Favorite button in the top-right corner */}
+                            <div className="absolute right-2 top-2 z-10">
+                                <FavoriteButton
+                                    type="player"
+                                    id={player.playerId}
+                                />
+                            </div>
 
-                                        {/* Navigate to the player detail page */}
-                                        <Link
-                                            to={`/players/${player.playerId}`}
-                                            className="block cursor-pointer"
-                                        >
-                                            <PlayerCard player={player} />
-                                        </Link>
+                            {/* Navigate to the player detail page */}
+                            <Link
+                                to={`/players/${player.playerId}`}
+                                className="block cursor-pointer"
+                            >
+                                <PlayerCard player={player} />
+                            </Link>
 
-                                    </div>
-                                ))}
+                        </div>
+                    ))}
                 </div>
             )}
             {!isFavoritesMode && !loading && !error && totalPages > 0 && (
@@ -350,8 +350,8 @@ export default function PlayersPage() {
                     </button>
 
                     <span className="text-sm text-gray-400">
-            Page {page + 1} of {totalPages}
-        </span>
+                        Page {page + 1} of {totalPages}
+                    </span>
 
                     <button
                         onClick={() => setPage((prev) => prev + 1)}

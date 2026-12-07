@@ -14,6 +14,7 @@ import PlayerDetailPage from "./pages/PlayerDetailPage";
 import RegisterPage from "./pages/RegisterPage";
 import MyPredictionsPage from "./pages/MyPredictionsPage";
 import ProtectedRoute from "./components/auth/ProtectedRoute";
+import MyProfilePage from "./pages/MyProfilePage";
 import LeaderboardPage from "./pages/LeaderboardPage";
 
 function App() {
@@ -35,10 +36,17 @@ function App() {
                     <Route path="/login" element={<LoginPage />} />
                     {/* Routes that require authentication */}
                     <Route element={<ProtectedRoute />}>
+
                         <Route
                             path="/my-predictions"
                             element={<MyPredictionsPage />}
                         />
+
+                        <Route
+                            path="/profile"
+                            element={<MyProfilePage />}
+                        />
+
                     </Route>
                     <Route path="/leaderboard" element={<LeaderboardPage />} />
                 </Route>

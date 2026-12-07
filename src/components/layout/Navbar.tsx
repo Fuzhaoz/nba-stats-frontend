@@ -1,6 +1,7 @@
-import { NavLink, Link, useNavigate } from "react-router-dom";
-import { Activity, UserRound, LogOut } from "lucide-react";
+import { NavLink, Link } from "react-router-dom";
+import { Activity } from "lucide-react";
 import { useAuth } from "../../hooks/useAuth";
+import UserDropdown from "./UserDropdown";
 
 const navigation = [
     { label: "Home", path: "/" },
@@ -13,22 +14,11 @@ const navigation = [
 
 export default function Navbar() {
 
-    const navigate = useNavigate();
-
+    // Access the current authentication state
     const {
-        user,
         loading,
-        isAuthenticated,
-        logout
+        isAuthenticated
     } = useAuth();
-
-    // Clear the current session and redirect to the homepage.
-    function handleLogout() {
-
-        logout();
-
-        navigate("/", { replace: true });
-    }
 
     return (
         <header className="border-b border-slate-800 bg-slate-950">
@@ -74,19 +64,7 @@ export default function Navbar() {
                         </NavLink>
 
                     ))}
-                    {/* Display personal navigation for authenticated users */}
-                    {isAuthenticated && (
-                        <NavLink
-                            to="/my-predictions"
-                            className={({ isActive }) =>
-                                isActive
-                                    ? "font-semibold text-orange-400"
-                                    : "text-slate-400 transition hover:text-white"
-                            }
-                        >
-                            My Predictions
-                        </NavLink>
-                    )}
+
                 </div>
 
                 {/* Authentication section */}
@@ -98,42 +76,9 @@ export default function Navbar() {
                             Loading...
                         </span>
 
-                    ) : isAuthenticated && user ? (
+                    ) : isAuthenticated ? (
 
-                        <>
-                            <div className="flex items-center
-                                            gap-2 text-white">
-
-                                <UserRound
-                                    size={20}
-                                    className="text-orange-500"
-                                />
-
-                                <span className="max-w-28 truncate
-                                                 text-sm font-medium
-                                                 sm:max-w-40">
-                                    {user.username}
-                                </span>
-
-                            </div>
-
-                            <button
-                                type="button"
-                                onClick={handleLogout}
-                                className="flex items-center gap-2
-                                           rounded-lg border border-slate-700
-                                           px-3 py-2 text-sm text-slate-400
-                                           transition-colors
-                                           hover:border-orange-500
-                                           hover:text-orange-500"
-                            >
-
-                                <LogOut size={16} />
-
-                                <span>Log out</span>
-
-                            </button>
-                        </>
+                        <UserDropdown />
 
                     ) : (
 
