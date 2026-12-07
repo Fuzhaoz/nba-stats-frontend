@@ -1,4 +1,3 @@
-
 import { Link, useLocation } from "react-router-dom";
 import type { Player } from "../../types/player";
 import {
@@ -6,13 +5,15 @@ import {
     getTeamColor
 } from "../../utils/teamUtils";
 import { FavoriteButton } from "../FavoriteButton";
+
 interface PlayerHeaderProps {
     player: Player;
 }
 
+// Display the player's profile and team-themed header
 export default function PlayerHeader({
-                                         player
-                                     }: PlayerHeaderProps) {
+    player
+}: PlayerHeaderProps) {
 
     const location = useLocation();
 
@@ -51,8 +52,8 @@ export default function PlayerHeader({
         {
             label: "Draft",
             value: player.draftYear &&
-            player.draftRound != null &&
-            player.draftNumber != null
+                player.draftRound != null &&
+                player.draftNumber != null
                 ? `${player.draftYear} R${player.draftRound} Pick ${player.draftNumber}`
                 : "—"
         },
@@ -77,11 +78,13 @@ export default function PlayerHeader({
 
                 {/* Favorite player button */}
                 <div className="absolute right-3 top-3 z-20
-                rounded-full bg-slate-950/70">
+                    rounded-full bg-slate-950/70">
+
                     <FavoriteButton
                         type="player"
                         id={player.playerId}
                     />
+
                 </div>
 
                 {/* Background team watermark */}
@@ -90,16 +93,24 @@ export default function PlayerHeader({
                         src={teamLogo}
                         alt=""
                         aria-hidden="true"
-                        className="pointer-events-none absolute left-1/2 top-1/2 h-[320px] w-[320px] -translate-x-1/2 -translate-y-1/2 object-contain opacity-[0.15] md:h-[500px] md:w-[500px]"
+                        className="pointer-events-none absolute
+                            left-1/2 top-1/2
+                            h-[240px] w-[240px]
+                            -translate-x-1/2 -translate-y-1/2
+                            object-contain opacity-[0.15]
+                            md:h-[350px] md:w-[350px]"
                     />
                 )}
 
-                <div className="relative z-10 flex min-h-56 items-end justify-between md:min-h-80">
+                <div className="relative z-10 flex min-h-40
+                    items-end justify-between md:min-h-56">
 
                     {/* Player name and team information */}
-                    <div className="min-w-0 flex-1 space-y-3 p-5 md:p-8">
+                    <div className="min-w-0 flex-1 space-y-2
+                        p-4 md:px-8 md:py-6">
 
-                        <div className="flex flex-wrap items-center gap-2 text-sm text-white/90 md:text-lg">
+                        <div className="flex flex-wrap items-center
+                            gap-2 text-sm text-white/90 md:text-lg">
 
                             {player.teamId != null ? (
                                 <Link
@@ -112,7 +123,9 @@ export default function PlayerHeader({
                                     {player.teamName ?? "Team"}
                                 </Link>
                             ) : (
-                                <span>{player.teamName ?? "No Team"}</span>
+                                <span>
+                                    {player.teamName ?? "No Team"}
+                                </span>
                             )}
 
                             <span>|</span>
@@ -129,20 +142,28 @@ export default function PlayerHeader({
 
                         </div>
 
-                        <h1 className="break-words text-3xl font-black uppercase leading-none text-white md:text-6xl">
+                        <h1 className="break-words text-2xl
+                            font-black uppercase leading-none
+                            text-white md:text-5xl">
+
                             {fullName}
+
                         </h1>
 
                     </div>
 
                     {/* Transparent player headshot */}
-                    <div className="flex w-[45%] shrink-0 items-end justify-center">
+                    <div className="flex w-[40%] shrink-0
+                        items-end justify-center">
 
                         {headshotUrl ? (
                             <img
                                 src={headshotUrl}
                                 alt={fullName}
-                                className="block h-auto w-full max-w-[480px] border-0 bg-transparent object-contain object-bottom"
+                                className="block h-auto w-full
+                                    max-w-[340px] border-0
+                                    bg-transparent object-contain
+                                    object-bottom"
                                 onError={event => {
                                     if (
                                         player.imageUrl &&
@@ -154,8 +175,11 @@ export default function PlayerHeader({
                                 }}
                             />
                         ) : (
-                            <div className="flex h-48 items-center text-white/50">
+                            <div className="flex h-36 items-center
+                                text-white/50">
+
                                 No Photo
+
                             </div>
                         )}
 
@@ -166,20 +190,31 @@ export default function PlayerHeader({
             </div>
 
             {/* Player profile information */}
-            <div className="grid grid-cols-2 gap-x-6 gap-y-3 border-t border-white/20 p-5 md:grid-cols-3 md:p-8">
+            <div className="grid grid-cols-2 gap-x-6 gap-y-2
+                border-t border-white/20 px-5 py-3
+                md:grid-cols-3 md:px-8 md:py-4">
 
                 {profileItems.map(item => (
                     <div
                         key={item.label}
-                        className="flex flex-wrap items-center gap-x-3 gap-y-1"
+                        className="flex flex-wrap items-center
+                            gap-x-3 gap-y-1"
                     >
-                        <span className="text-sm text-white/60 md:text-base">
+
+                        <span className="text-sm text-white/60
+                            md:text-base">
+
                             {item.label}
+
                         </span>
 
-                        <span className="text-sm font-semibold text-white md:text-base">
+                        <span className="text-sm font-semibold
+                            text-white md:text-base">
+
                             {item.value}
+
                         </span>
+
                     </div>
                 ))}
 
