@@ -1,5 +1,6 @@
+import { useState } from "react";
 import { NavLink, Link } from "react-router-dom";
-import { Activity } from "lucide-react";
+import { Activity, Menu, X } from "lucide-react";
 import { useAuth } from "../../hooks/useAuth";
 import UserDropdown from "./UserDropdown";
 
@@ -15,41 +16,47 @@ const navigation = [
 export default function Navbar() {
 
     // Access the current authentication state
-    const {
-        loading,
-        isAuthenticated
-    } = useAuth();
+    const { loading, isAuthenticated } = useAuth();
+
+    // Control the mobile navigation menu
+    const [menuOpen, setMenuOpen] = useState(false);
+
+    // Close the mobile menu after navigation
+    function closeMenu() {
+        setMenuOpen(false);
+    }
 
     return (
         <header className="border-b border-slate-800 bg-slate-950">
 
             <nav className="mx-auto flex max-w-7xl flex-wrap
                             items-center justify-between
-                            gap-4 px-4 py-4 sm:px-6 sm:py-5">
+                            gap-3 px-4 py-3 lg:gap-4
+                            sm:px-6 lg:py-5">
 
                 {/* Brand */}
-                <NavLink to="/" className="flex items-center gap-2">
-
+                <NavLink
+                    to="/"
+                    onClick={closeMenu}
+                    className="flex items-center gap-2"
+                >
                     <Activity
                         size={28}
                         className="text-orange-500"
                     />
 
-                    <span className="text-2xl font-black
-                                     tracking-tight text-white">
+                    <span className="text-xl font-black
+                                     tracking-tight text-white
+                                     sm:text-2xl">
                         COURTSIDE.
                     </span>
-
                 </NavLink>
 
-                {/* Navigation links */}
-                <div className="order-last flex w-full flex-wrap
-                                items-center gap-4 text-sm
-                                sm:gap-6 sm:text-base
-                                lg:order-none lg:w-auto">
+                {/* Desktop navigation */}
+                <div className="hidden items-center gap-6
+                                text-base lg:flex">
 
                     {navigation.map((item) => (
-
                         <NavLink
                             key={item.path}
                             to={item.path}
@@ -62,13 +69,12 @@ export default function Navbar() {
                         >
                             {item.label}
                         </NavLink>
-
                     ))}
 
                 </div>
 
-                {/* Authentication section */}
-                <div className="flex items-center gap-3">
+                {/* Authentication and mobile menu button */}
+                <div className="flex items-center gap-2 lg:gap-3">
 
                     {loading ? (
 
@@ -85,8 +91,9 @@ export default function Navbar() {
                         <>
                             <Link
                                 to="/login"
+                                onClick={closeMenu}
                                 className="text-sm font-medium
-                                           text-slate-300 transition-colors
+                                           text-slate-300
                                            hover:text-orange-500"
                             >
                                 Log in
@@ -94,10 +101,11 @@ export default function Navbar() {
 
                             <Link
                                 to="/register"
-                                className="rounded-lg bg-orange-600
-                                           px-3 py-2 text-sm font-semibold
-                                           text-white transition-colors
-                                           hover:bg-orange-500"
+                                className="hidden rounded-lg
+                                           bg-orange-600 px-3 py-2
+                                           text-sm font-semibold
+                                           text-white hover:bg-orange-500
+                                           lg:block"
                             >
                                 Sign up
                             </Link>
@@ -105,7 +113,63 @@ export default function Navbar() {
 
                     )}
 
+                    {/* Mobile menu toggle */}
+                    <button
+                        type="button"
+                        onClick={() => setMenuOpen(!menuOpen)}
+                        aria-label={menuOpen ? "Close menu" : "Open menu"}
+                        aria-expanded={menuOpen}
+                        aria-controls="mobile-navigation"
+                        className="flex h-11 w-11 items-center
+                                   justify-center rounded-lg
+                                   text-slate-300 hover:bg-slate-800
+                                   lg:hidden"
+                    >
+                        {menuOpen ? <X size={24} /> : <Menu size={24} />}
+                    </button>
+
                 </div>
+
+                {/* Mobile navigation */}
+                {menuOpen && (
+                    <div
+                        id="mobile-navigation"
+                        className="w-full space-y-1 border-t
+                                   border-slate-800 pt-3 lg:hidden"
+                    >
+
+                        {navigation.map((item) => (
+                            <NavLink
+                                key={item.path}
+                                to={item.path}
+                                end={item.path === "/"}
+                                onClick={closeMenu}
+                                className={({ isActive }) =>
+                                    `block rounded-lg px-3 py-3 text-sm ${isActive
+                                        ? "bg-orange-500/10 font-semibold text-orange-400"
+                                        : "text-slate-300 hover:bg-slate-800"
+                                    }`
+                                }
+                            >
+                                {item.label}
+                            </NavLink>
+                        ))}
+
+                        {!loading && !isAuthenticated && (
+                            <Link
+                                to="/register"
+                                onClick={closeMenu}
+                                className="mt-3 block rounded-lg
+                                           bg-orange-600 px-3 py-3
+                                           text-center text-sm
+                                           font-semibold text-white"
+                            >
+                                Sign up
+                            </Link>
+                        )}
+
+                    </div>
+                )}
 
             </nav>
 

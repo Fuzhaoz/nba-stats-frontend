@@ -1,7 +1,9 @@
 import type { Game } from "../types/game";
 import { getTeamLogo } from "../utils/teamUtils";
-import { formatGameTime } from "../utils/dateUtils";
-import { formatGameDate } from "../utils/dateUtils";
+import {
+    formatGameTime,
+    formatGameDate
+} from "../utils/dateUtils";
 import {
     formatGameClock,
     getGameStageLabel
@@ -14,9 +16,7 @@ interface GameHeaderProps {
 export default function GameHeader({ game }: GameHeaderProps) {
 
     const isUpcoming = game.status === "Upcoming";
-
     const isFinal = game.status === "Final";
-
     const isPostponed = game.status === "Postponed";
 
     const gameClock = formatGameClock(game);
@@ -25,8 +25,6 @@ export default function GameHeader({ game }: GameHeaderProps) {
     const stageLabel =
         getGameStageLabel(game) ??
         (game.postseason ? "Playoffs" : "Regular Season");
-
-
 
     const homeWins =
         isFinal &&
@@ -41,61 +39,71 @@ export default function GameHeader({ game }: GameHeaderProps) {
         game.awayScore > game.homeScore;
 
     return (
-        <div className="rounded-xl border border-gray-800 bg-gray-900 p-6">
+        <div className="rounded-xl border border-gray-800 bg-gray-900 p-3 md:p-6">
 
             {/* Game information */}
-            <div className="mb-6 flex items-center justify-between">
-                {/* Display the game date and stage */}
-                <div className="text-sm text-gray-400">
+            <div className="mb-3 flex items-center justify-between gap-2 md:mb-6">
+
+                <div className="min-w-0 text-xs text-gray-400 md:text-sm">
                     {formatGameDate(game.datetime)} · {stageLabel}
                 </div>
 
-                <span className={`text-sm font-semibold ${game.status === "Live"
-                    ? "text-red-500"
-                    : "text-gray-400"
+                <span className={`shrink-0 text-xs font-semibold md:text-sm ${isFinal
+                        ? "text-orange-400"
+                        : game.status === "Live"
+                            ? "text-green-400"
+                            : isPostponed
+                                ? "text-slate-400"
+                                : "text-slate-200"
                     }`}>
                     {game.status.toUpperCase()}
                 </span>
             </div>
 
-            <div className="grid grid-cols-3 items-center">
+            <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 md:grid-cols-3">
 
                 {/* Away team */}
-                <div className="flex flex-col items-center gap-2">
+                <div className="flex min-w-0 flex-col items-center gap-1 md:gap-2">
+
                     <img
                         src={getTeamLogo(game.awayTeamAbbreviation)}
                         alt={game.awayTeam}
-                        className="h-16 w-16 object-contain md:h-24 md:w-24"
+                        className="h-12 w-12 object-contain md:h-24 md:w-24"
                     />
 
-                    <h2 className="text-xl font-bold">
+                    <h2 className="text-center text-base font-bold leading-tight md:text-xl">
                         {game.awayTeam}
                     </h2>
-                    <div className="flex items-center gap-2 text-sm text-gray-400">
+
+                    <div className="flex items-center gap-1 text-xs text-gray-400 md:gap-2 md:text-sm">
                         <span>{game.awayTeamRecord ?? "--"}</span>
                         <span className="text-gray-600">·</span>
-                        <span className="text-xs">AWAY</span>
+                        <span className="text-[10px] md:text-xs">
+                            AWAY
+                        </span>
                     </div>
                 </div>
 
                 {/* Score or start time */}
-                <div className="flex flex-col items-center gap-2">
+                <div className="flex flex-col items-center gap-1 md:gap-2">
+
                     {isPostponed ? (
-                        <span className="text-xl font-semibold text-gray-400">
+                        <span className="text-sm font-semibold text-gray-400 md:text-xl">
                             Postponed
                         </span>
                     ) : isUpcoming ? (
                         <>
-                            <div className="text-2xl font-bold">
+                            <div className="whitespace-nowrap text-xl font-bold md:text-2xl">
                                 {formatGameTime(game.datetime)}
                             </div>
 
-                            <span className="text-sm text-gray-400">
+                            <span className="text-xs text-gray-400 md:text-sm">
                                 Scheduled
                             </span>
                         </>
                     ) : (
-                        <div className="flex items-center gap-3 text-3xl font-bold md:text-5xl">
+                        <div className="flex items-center gap-1.5 whitespace-nowrap text-2xl font-bold tabular-nums md:gap-3 md:text-5xl">
+
                             <span className={
                                 isFinal && !awayWins
                                     ? "text-gray-500"
@@ -115,28 +123,33 @@ export default function GameHeader({ game }: GameHeaderProps) {
                             </span>
                         </div>
                     )}
+
                     {gameClock && (
-                        <span className="text-sm font-medium text-orange-400">
+                        <span className="text-xs font-medium text-orange-400 md:text-sm">
                             {gameClock}
                         </span>
                     )}
                 </div>
 
                 {/* Home team */}
-                <div className="flex flex-col items-center gap-2">
+                <div className="flex min-w-0 flex-col items-center gap-1 md:gap-2">
+
                     <img
                         src={getTeamLogo(game.homeTeamAbbreviation)}
                         alt={game.homeTeam}
-                        className="h-16 w-16 object-contain md:h-24 md:w-24"
+                        className="h-12 w-12 object-contain md:h-24 md:w-24"
                     />
 
-                    <h2 className="text-xl font-bold">
+                    <h2 className="text-center text-base font-bold leading-tight md:text-xl">
                         {game.homeTeam}
                     </h2>
-                    <div className="flex items-center gap-2 text-sm text-gray-400">
+
+                    <div className="flex items-center gap-1 text-xs text-gray-400 md:gap-2 md:text-sm">
                         <span>{game.homeTeamRecord ?? "--"}</span>
                         <span className="text-gray-600">·</span>
-                        <span className="text-xs">HOME</span>
+                        <span className="text-[10px] md:text-xs">
+                            HOME
+                        </span>
                     </div>
                 </div>
 

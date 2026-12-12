@@ -64,7 +64,7 @@ export default function CompactGameCard({
                 />
 
                 <div>
-                    <p className="font-semibold">
+                    <div className="font-semibold">
                         <p className="flex items-center gap-2 font-semibold">
                             {game.awayTeam}
 
@@ -78,7 +78,7 @@ export default function CompactGameCard({
                                 />
                             )}
                         </p>
-                    </p>
+                    </div>
                     <p className="text-xs text-slate-400">
                         {game.awayTeamRecord ?? "--"}
                     </p>

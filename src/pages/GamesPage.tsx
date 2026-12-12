@@ -285,7 +285,7 @@ export default function GamesPage() {
     );
 
     return (
-        <div>
+        <div className="space-y-4 md:space-y-6">
             {/* Render the header based on the current mode */}
             {isPredictionMode ? (
                 <div className="mb-8 space-y-3">
@@ -346,7 +346,7 @@ export default function GamesPage() {
                                     </span>
                                 </div>
 
-                                <div className="grid gap-6 lg:grid-cols-2">
+                                <div className="grid gap-3 md:gap-6 lg:grid-cols-2">
                                     {/* Pass game information and spread to the card */}
                                     {items.map(item =>
                                         renderGameCard(item.game, item.spreadHome)
@@ -357,7 +357,7 @@ export default function GamesPage() {
                     )}
                 </div>
             ) : (
-                <div className="grid gap-6 lg:grid-cols-2">
+                <div className="grid gap-3 md:gap-6 lg:grid-cols-2">
                     {/* Render favorite games first */}
                     {sortedGames.map(game => renderGameCard(game))}
                 </div>

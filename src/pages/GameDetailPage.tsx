@@ -165,8 +165,10 @@ export default function GameDetailPage() {
     );
 
     return (
-        <div className="space-y-4 p-6">
+        <div className="flex min-w-0 flex-col gap-4 md:p-6">
+
             <BackButton fallback="/games" />
+
             <GameHeader game={{
                 ...game,
                 awayTeamRecord: awayRecord
@@ -177,28 +179,41 @@ export default function GameDetailPage() {
                     : undefined
             }} />
 
+            {/* Quarter scores */}
             <QuarterScores game={game} />
 
-            <MatchupAnalyzer matchup={detail.matchup} />
+            {/* Show prediction earlier on mobile devices */}
+            <div className="min-w-0 order-1 md:order-3 empty:hidden">
+                <PredictionCard
+                    key={game.id}
+                    game={game}
+                    spreadHome={detail.spreadHome}
+                    predictionOpen={detail.predictionOpen}
+                />
+            </div>
+
+            {/* Matchup analysis */}
+            <div className="min-w-0 order-2 md:order-1 empty:hidden">
+                <MatchupAnalyzer matchup={detail.matchup} />
+            </div>
 
             {/* Display injury reports for upcoming games */}
             {game.status === "Upcoming" && (
-                <InjuryReport
-                    homeTeamName={game.homeTeam}
-                    visitorTeamName={game.awayTeam}
-                    homeInjuries={detail.homeInjuries}
-                    visitorInjuries={detail.visitorInjuries}
-                />
+                <div className="min-w-0 order-3 md:order-2 empty:hidden">
+                    <InjuryReport
+                        homeTeamName={game.homeTeam}
+                        visitorTeamName={game.awayTeam}
+                        homeInjuries={detail.homeInjuries}
+                        visitorInjuries={detail.visitorInjuries}
+                    />
+                </div>
             )}
 
-            <PredictionCard
-                key={game.id}
-                game={game}
-                spreadHome={detail.spreadHome}
-                predictionOpen={detail.predictionOpen}
-            />
+            {/* Box score */}
+            <div className="min-w-0 order-4 empty:hidden">
+                <BoxScore game={game} />
+            </div>
 
-            <BoxScore game={game} />
         </div>
     );
 }

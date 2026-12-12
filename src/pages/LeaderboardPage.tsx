@@ -61,12 +61,12 @@ export default function LeaderboardPage() {
     );
 
     return (
-        <div className="space-y-6">
-            <h1 className="text-2xl font-bold text-white">
+        <div className="space-y-4 md:space-y-6">
+            <h1 className="text-xl font-bold text-white md:text-2xl">
                 Prediction Challenge
             </h1>
 
-            <p className="text-gray-400">
+            <p className="text-sm leading-relaxed text-gray-400 md:text-base">
                 Predict which NBA teams will cover the spread,
                 compete with other fans, and climb the leaderboard.
             </p>
@@ -81,7 +81,10 @@ export default function LeaderboardPage() {
             {/* Navigate to available prediction games */}
             <Link
                 to="/games?filter=predictable"
-                className="inline-block rounded-lg bg-orange-500 px-5 py-3 text-sm font-semibold text-white hover:bg-orange-600"
+                className="block w-full rounded-lg bg-orange-500
+               px-5 py-3 text-center text-sm font-semibold
+               text-white transition-colors hover:bg-orange-600
+               md:inline-block md:w-auto"
             >
                 Make a Prediction →
             </Link>

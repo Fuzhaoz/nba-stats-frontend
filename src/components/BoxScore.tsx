@@ -22,11 +22,10 @@ export default function BoxScore({ game }: BoxScoreProps) {
         game.status === "Upcoming" ||
         game.status === "Postponed";
 
+    // Load the initial box score
     useEffect(() => {
 
-        if (isUnavailable) {
-            return;
-        }
+        if (isUnavailable) return;
 
         let cancelled = false;
 
@@ -60,7 +59,9 @@ export default function BoxScore({ game }: BoxScoreProps) {
 
     }, [game.id, game.status, game.boxScoreSynced, isUnavailable]);
 
+    // Refresh unfinished box scores every 30 seconds
     useEffect(() => {
+
         if (isUnavailable) return;
 
         if (
@@ -77,6 +78,7 @@ export default function BoxScore({ game }: BoxScoreProps) {
                 if (!cancelled) {
                     setPlayers(data);
                 }
+
             } catch (error) {
                 console.error("Failed to refresh box score:", error);
             }
@@ -86,13 +88,10 @@ export default function BoxScore({ game }: BoxScoreProps) {
             cancelled = true;
             clearInterval(interval);
         };
+
     }, [game.id, game.status, game.boxScoreSynced, isUnavailable]);
 
-
-
-    if (isUnavailable) {
-        return null;
-    }
+    if (isUnavailable) return null;
 
     if (loading) {
         return <div>Loading box score...</div>;
@@ -104,13 +103,17 @@ export default function BoxScore({ game }: BoxScoreProps) {
 
     if (players.length === 0) {
         return (
-            <div className="rounded-xl border border-gray-800 bg-gray-900 p-6">
+            <div className="rounded-xl border border-gray-800
+                            bg-gray-900 p-4 md:p-6">
+
                 <h2 className="mb-2 text-lg font-semibold">
                     Box Score
                 </h2>
+
                 <p className="text-sm text-gray-400">
                     Box score is not available yet.
                 </p>
+
             </div>
         );
     }
@@ -124,11 +127,15 @@ export default function BoxScore({ game }: BoxScoreProps) {
         player => player.teamId === game.homeTeamId
     );
 
+    const columns = [
+        "MIN", "PTS", "REB", "AST",
+        "STL", "BLK", "FG", "3PT", "FT",
+        "OREB", "DREB", "TO", "PF", "+/-"
+    ];
+
     // Convert playing time into seconds
     function toSeconds(minutes: string | null): number {
-        if (minutes === null) {
-            return -1;
-        }
+        if (minutes === null) return -1;
 
         const [mins, secs = 0] = minutes.split(":").map(Number);
 
@@ -142,11 +149,22 @@ export default function BoxScore({ game }: BoxScoreProps) {
         );
     }
 
+    // Shorten player names for mobile screens
+    function formatPlayerName(name: string): string {
+
+        const parts = name.trim().split(/\s+/);
+
+        if (parts.length < 2) return name;
+
+        return `${parts[0].charAt(0)}. ${parts.slice(1).join(" ")}`;
+    }
+
     // Format made and attempted shots
     function formatShooting(
         made: number | null,
         attempted: number | null
     ): string {
+
         if (made === null || attempted === null) {
             return "--";
         }
@@ -157,90 +175,145 @@ export default function BoxScore({ game }: BoxScoreProps) {
     // Render an individual player row
     function renderPlayerRow(player: PlayerBoxScore) {
 
+        const stats = [
+            player.minutes ?? "--",
+            player.points ?? "--",
+            player.rebounds ?? "--",
+            player.assists ?? "--",
+            player.steals ?? "--",
+            player.blocks ?? "--",
+            formatShooting(player.fgm, player.fga),
+            formatShooting(player.fg3m, player.fg3a),
+            formatShooting(player.ftm, player.fta),
+            player.offensiveRebounds ?? "--",
+            player.defensiveRebounds ?? "--",
+            player.turnovers ?? "--",
+            player.personalFouls ?? "--"
+        ];
+
         return (
             <tr
                 key={player.playerId}
-                className="border-t border-gray-800 hover:bg-gray-800/50"
+                className="border-b border-gray-800
+                           hover:bg-gray-800/50"
             >
-                <td className="whitespace-nowrap px-3 py-3 text-left font-medium">
+
+                {/* Fixed player name column */}
+                <td className="sticky left-0 z-10
+                               border-r border-gray-700
+                               bg-gray-900 px-2 py-2
+                               text-left font-medium
+                               md:px-3 md:py-3">
 
                     <Link
                         to={`/players/${player.playerId}`}
                         state={{ from: location.pathname }}
-                        className="transition-colors hover:text-orange-400 hover:underline"
+                        title={player.playerName}
+                        className="transition-colors
+                                   hover:text-orange-400
+                                   hover:underline"
                     >
-                        {player.playerName}
+
+                        {/* Mobile player name */}
+                        <span className="block max-w-[116px]
+                                         truncate md:hidden">
+                            {formatPlayerName(player.playerName)}
+                        </span>
+
+                        {/* Desktop player name */}
+                        <span className="hidden whitespace-nowrap md:inline">
+                            {player.playerName}
+                        </span>
+
                     </Link>
 
-                    <span className="ml-2 text-xs text-gray-500">
-        {player.position}
-    </span>
+                    <span className="ml-2 hidden text-xs
+                                     text-gray-500 md:inline">
+                        {player.position}
+                    </span>
 
                 </td>
 
-                <td>{player.minutes ?? "--"}</td>
+                {/* Player statistics */}
+                {stats.map((stat, index) => (
+                    <td
+                        key={index}
+                        className={`whitespace-nowrap
+                                    px-2 py-2 md:px-3 md:py-3 ${index === 1
+                                ? "font-semibold text-white"
+                                : ""
+                            }`}
+                    >
+                        {stat}
+                    </td>
+                ))}
 
-                <td>{player.points ?? "--"}</td>
-
-                <td>{player.rebounds ?? "--"}</td>
-                <td>{player.assists ?? "--"}</td>
-                <td>{player.steals ?? "--"}</td>
-                <td>{player.blocks ?? "--"}</td>
-
-                <td>{formatShooting(player.fgm, player.fga)}</td>
-                <td>{formatShooting(player.fg3m, player.fg3a)}</td>
-                <td>{formatShooting(player.ftm, player.fta)}</td>
-
-                <td>{player.offensiveRebounds ?? "--"}</td>
-                <td>{player.defensiveRebounds ?? "--"}</td>
-                <td>{player.turnovers ?? "--"}</td>
-                <td>{player.personalFouls ?? "--"}</td>
-
-                <td className={
-                    player.plusMinus === null
+                {/* Plus/minus */}
+                <td className={`whitespace-nowrap px-2 py-2
+                                md:px-3 md:py-3 ${player.plusMinus === null
                         ? "text-gray-400"
                         : player.plusMinus > 0
                             ? "text-green-400"
                             : player.plusMinus < 0
                                 ? "text-red-400"
                                 : "text-gray-400"
-                }>
+                    }`}>
+
                     {player.plusMinus === null
                         ? "--"
                         : player.plusMinus > 0
                             ? `+${player.plusMinus}`
                             : player.plusMinus}
+
                 </td>
+
             </tr>
         );
     }
 
-    // Render a group of players
+    // Render a group with its own column headers
     function renderGroup(
         title: string,
         group: PlayerBoxScore[]
     ) {
-        if (group.length === 0) {
-            return null;
-        }
+
+        if (group.length === 0) return null;
 
         return (
             <>
-                <tr className="bg-gray-800/50">
-                    <td
-                        colSpan={15}
-                        className="px-3 py-2 text-left text-xs font-semibold text-gray-400"
-                    >
+                <tr className="bg-gray-800 text-gray-400">
+
+                    <th className="sticky left-0 z-20
+                                   whitespace-nowrap border-r
+                                   border-gray-700 bg-gray-800
+                                   px-2 py-2 text-left
+                                   text-[11px] font-semibold
+                                   md:px-3 md:text-xs">
+
                         {title}
-                    </td>
+
+                    </th>
+
+                    {columns.map(column => (
+                        <th
+                            key={column}
+                            className="whitespace-nowrap
+                                       px-2 py-2 font-semibold
+                                       md:px-3"
+                        >
+                            {column}
+                        </th>
+                    ))}
+
                 </tr>
 
                 {sortByMinutes(group).map(renderPlayerRow)}
+
             </>
         );
     }
 
-    // Render a team box score table
+    // Render the selected team's box score
     function renderTeamTable(
         teamPlayers: PlayerBoxScore[]
     ) {
@@ -265,62 +338,75 @@ export default function BoxScore({ game }: BoxScoreProps) {
             player => player.starter === null
         );
 
-        const columns = [
-            "Player", "MIN", "PTS", "REB", "AST",
-            "STL", "BLK", "FG", "3PT", "FT",
-            "OREB", "DREB", "TO", "PF", "+/-"
-        ];
-
         return (
-            <div className="rounded-xl border border-gray-800 bg-gray-900 p-4">
+            <div className="min-w-0 overflow-hidden rounded-xl
+                            border border-gray-800 bg-gray-900
+                            md:p-4">
 
                 {teamPlayers.length === 0 ? (
-                    <p className="text-sm text-gray-400">
+
+                    <p className="p-4 text-sm text-gray-400">
                         No player statistics available.
                     </p>
+
                 ) : (
-                    <div className="overflow-x-auto">
 
-                        <table className="w-full min-w-[1000px] text-center text-sm">
+                    <div className="relative w-full overflow-x-auto">
 
-                            <thead className="text-gray-400">
-                            <tr>
-                                {columns.map((column, index) => (
-                                    <th
-                                        key={column}
-                                        className={`px-3 py-2 ${
-                                            index === 0
-                                                ? "text-left"
-                                                : ""
-                                        }`}
-                                    >
-                                        {column}
-                                    </th>
-                                ))}
-                            </tr>
-                            </thead>
+                        <table className="w-full border-separate
+                                          border-spacing-0
+                                          text-center text-xs
+                                          tabular-nums
+                                          md:min-w-[1000px]
+                                          md:text-sm">
 
                             <tbody>
-                            {renderGroup("STARTERS", starters)}
-                            {renderGroup("BENCH", bench)}
-                            {renderGroup("UNKNOWN LINEUP", unknown)}
+
+                                {renderGroup("STARTERS", starters)}
+
+                                {renderGroup("BENCH", bench)}
+
+                                {renderGroup("UNKNOWN", unknown)}
+
                             </tbody>
 
                         </table>
 
                     </div>
+
+                )}
+
+                {/* Mobile scrolling hint */}
+                {teamPlayers.length > 0 && (
+                    <p className="px-3 py-2 text-center
+                                  text-[11px] text-gray-500
+                                  md:hidden">
+
+                        Swipe to view more stats
+
+                    </p>
                 )}
 
                 {/* Players with zero recorded minutes */}
                 {didNotPlay.length > 0 && (
-                    <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-gray-400">
+                    <div className="flex flex-wrap items-center
+                                    gap-x-3 gap-y-2
+                                    border-t border-gray-800
+                                    p-3 text-xs text-gray-400
+                                    md:text-sm">
+
+                        <span className="font-semibold">
+                            DNP:
+                        </span>
 
                         {didNotPlay.map(player => (
                             <Link
                                 key={player.playerId}
                                 to={`/players/${player.playerId}`}
                                 state={{ from: location.pathname }}
-                                className="transition-colors hover:text-orange-400 hover:underline"
+                                className="transition-colors
+                                           hover:text-orange-400
+                                           hover:underline"
                             >
                                 {player.playerName}
                             </Link>
@@ -333,55 +419,72 @@ export default function BoxScore({ game }: BoxScoreProps) {
         );
     }
 
-        return (
-            <div className="space-y-4">
+    return (
+        <div className="min-w-0 space-y-3 md:space-y-4">
 
-                <h2 className="text-xl font-semibold">
-                    Box Score
-                </h2>
+            <h2 className="text-lg font-semibold md:text-xl">
+                Box Score
+            </h2>
 
-                {/* Team tabs */}
-                <div className="flex border-b border-gray-800">
+            {/* Responsive team selector */}
+            <div className="flex gap-1 rounded-xl
+                            bg-gray-900 p-1">
 
-                    <button
-                        onClick={() => setActiveTab("away")}
-                        className={`flex flex-1 items-center justify-center gap-2 border-b-2 px-4 py-3 ${
-                            activeTab === "away"
-                                ? "border-orange-500 text-white"
-                                : "border-transparent text-gray-400 hover:text-white"
+                <button
+                    type="button"
+                    onClick={() => setActiveTab("away")}
+                    className={`flex min-w-0 flex-1
+                                items-center justify-center
+                                gap-2 rounded-lg px-2 py-2
+                                text-sm transition-colors
+                                md:px-4 md:py-3 md:text-base ${activeTab === "away"
+                            ? "bg-gray-700 font-semibold text-white"
+                            : "text-gray-400 hover:text-white"
                         }`}
-                    >
-                        <img
-                            src={getTeamLogo(game.awayTeamAbbreviation)}
-                            alt={game.awayTeam}
-                            className="h-8 w-8 object-contain"
-                        />
-                        {game.awayTeam}
-                    </button>
+                >
 
-                    <button
-                        onClick={() => setActiveTab("home")}
-                        className={`flex flex-1 items-center justify-center gap-2 border-b-2 px-4 py-3 ${
-                            activeTab === "home"
-                                ? "border-orange-500 text-white"
-                                : "border-transparent text-gray-400 hover:text-white"
+                    <img
+                        src={getTeamLogo(game.awayTeamAbbreviation)}
+                        alt={game.awayTeam}
+                        className="h-6 w-6 object-contain
+                                   md:h-8 md:w-8"
+                    />
+
+                    {game.awayTeam}
+
+                </button>
+
+                <button
+                    type="button"
+                    onClick={() => setActiveTab("home")}
+                    className={`flex min-w-0 flex-1
+                                items-center justify-center
+                                gap-2 rounded-lg px-2 py-2
+                                text-sm transition-colors
+                                md:px-4 md:py-3 md:text-base ${activeTab === "home"
+                            ? "bg-gray-700 font-semibold text-white"
+                            : "text-gray-400 hover:text-white"
                         }`}
-                    >
-                        <img
-                            src={getTeamLogo(game.homeTeamAbbreviation)}
-                            alt={game.homeTeam}
-                            className="h-8 w-8 object-contain"
-                        />
-                        {game.homeTeam}
-                    </button>
+                >
 
-                </div>
+                    <img
+                        src={getTeamLogo(game.homeTeamAbbreviation)}
+                        alt={game.homeTeam}
+                        className="h-6 w-6 object-contain
+                                   md:h-8 md:w-8"
+                    />
 
-                {/* Selected team box score */}
-                {renderTeamTable(
-                    activeTab === "away" ? awayPlayers : homePlayers
-                )}
+                    {game.homeTeam}
+
+                </button>
 
             </div>
-        );
+
+            {/* Selected team box score */}
+            {renderTeamTable(
+                activeTab === "away" ? awayPlayers : homePlayers
+            )}
+
+        </div>
+    );
 }
