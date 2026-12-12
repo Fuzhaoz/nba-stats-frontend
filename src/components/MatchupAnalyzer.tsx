@@ -86,46 +86,45 @@ export default function MatchupAnalyzer({
     }
 
     return (
-        <div className="rounded-xl border border-gray-800 bg-gray-900 p-4 sm:p-6">
+        <div className="rounded-xl border border-gray-800 bg-gray-900 p-3 md:p-6">
 
-            <h2 className="mb-6 text-xl font-semibold">
+            <h2 className="mb-3 text-lg font-semibold md:mb-6 md:text-xl">
                 Matchup Analyzer
             </h2>
 
-            {/* Center the comparison content */}
             <div className="mx-auto w-full max-w-2xl">
 
                 {/* Team information */}
-                <div className="mb-6 grid grid-cols-3 items-center gap-2 text-center">
+                <div className="mb-3 grid grid-cols-3 items-center gap-2 text-center md:mb-6">
 
-                    <h3 className="text-base font-bold sm:text-lg">
+                    <h3 className="text-sm font-bold md:text-lg">
                         {visitorTeam.teamName}
                     </h3>
 
-                    <span className="text-sm text-gray-500">
+                    <span className="text-xs text-gray-500 md:text-sm">
                         VS
                     </span>
 
-                    <h3 className="text-base font-bold sm:text-lg">
+                    <h3 className="text-sm font-bold md:text-lg">
                         {homeTeam.teamName}
                     </h3>
 
                 </div>
 
                 {/* Recent form and head-to-head records */}
-                <div className="mb-6 space-y-4 border-b border-gray-800 pb-6 text-base">
+                <div className="mb-3 space-y-2 border-b border-gray-800 pb-3 md:mb-6 md:space-y-4 md:pb-6">
 
                     <div className="grid grid-cols-3 items-center gap-2 text-center">
 
-                        <span className="text-lg font-semibold">
+                        <span className="text-base font-semibold md:text-lg">
                             {visitorTeam.last5Record}
                         </span>
 
-                        <span className="text-gray-400">
+                        <span className="text-xs text-gray-400 md:text-base">
                             Last 5 Games
                         </span>
 
-                        <span className="text-lg font-semibold">
+                        <span className="text-base font-semibold md:text-lg">
                             {homeTeam.last5Record}
                         </span>
 
@@ -133,15 +132,15 @@ export default function MatchupAnalyzer({
 
                     <div className="grid grid-cols-3 items-center gap-2 text-center">
 
-                        <span className="text-lg font-semibold">
+                        <span className="text-base font-semibold md:text-lg">
                             {visitorTeam.h2hRecord}
                         </span>
 
-                        <span className="text-gray-400">
+                        <span className="text-xs text-gray-400 md:text-base">
                             Head to Head
                         </span>
 
-                        <span className="text-lg font-semibold">
+                        <span className="text-base font-semibold md:text-lg">
                             {homeTeam.h2hRecord}
                         </span>
 
@@ -150,24 +149,21 @@ export default function MatchupAnalyzer({
                 </div>
 
                 {/* Statistics section header */}
-                <h3 className="mb-3 text-center text-lg font-semibold">
+                <h3 className="mb-1.5 text-center text-base font-semibold md:mb-3 md:text-lg">
                     Season Statistics
                 </h3>
 
                 {/* Explain the comparison indicators */}
-                <div className="mb-6 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-sm text-gray-400">
+                <div className="mb-3 flex items-center justify-center gap-2 text-xs text-gray-400 md:mb-6 md:text-sm">
 
-                    <span className="flex items-center gap-2">
-                        <span className="h-2.5 w-2.5 rounded-full bg-orange-500" />
-                        Better performance
-                    </span>
+                    <span className="h-2 w-2 rounded-full bg-orange-500" />
 
-
+                    Better performance
 
                 </div>
 
                 {/* Statistical comparisons */}
-                <div className="space-y-5">
+                <div className="space-y-3 md:space-y-5">
 
                     {stats.map(stat => {
 
@@ -204,11 +200,11 @@ export default function MatchupAnalyzer({
                             <div key={stat.label}>
 
                                 {/* Statistic values */}
-                                <div className="mb-3 grid grid-cols-3 items-center gap-2 text-center">
+                                <div className="mb-1.5 grid grid-cols-[1fr_1.5fr_1fr] items-center gap-2 text-center md:mb-3">
 
-                                    <span className={`text-lg tabular-nums ${awayBetter
-                                        ? "font-semibold text-orange-500"
-                                        : "text-gray-300"
+                                    <span className={`text-sm tabular-nums md:text-lg ${awayBetter
+                                            ? "font-semibold text-orange-500"
+                                            : "text-gray-300"
                                         }`}>
                                         {formatValue(
                                             stat.away,
@@ -216,13 +212,13 @@ export default function MatchupAnalyzer({
                                         )}
                                     </span>
 
-                                    <span className="text-sm font-medium text-gray-400 sm:text-base">
+                                    <span className="text-xs font-medium text-gray-400 md:text-base">
                                         {stat.label}
                                     </span>
 
-                                    <span className={`text-lg tabular-nums ${homeBetter
-                                        ? "font-semibold text-orange-500"
-                                        : "text-gray-300"
+                                    <span className={`text-sm tabular-nums md:text-lg ${homeBetter
+                                            ? "font-semibold text-orange-500"
+                                            : "text-gray-300"
                                         }`}>
                                         {formatValue(
                                             stat.home,
@@ -235,31 +231,31 @@ export default function MatchupAnalyzer({
                                 {/* Center-aligned comparison bars */}
                                 <div className="mx-auto grid w-full grid-cols-2 gap-1">
 
-                                    {/* Away bar extends from center to left */}
-                                    <div className="flex h-2.5 justify-end">
+                                    {/* Away comparison bar */}
+                                    <div className="flex h-1.5 justify-end md:h-2.5">
 
                                         <div
                                             className={`h-full rounded-full transition-all duration-300 ${awayBetter
-                                                ? "bg-orange-500"
-                                                : "bg-gray-500"
+                                                    ? "bg-orange-500"
+                                                    : "bg-gray-500"
                                                 }`}
                                             style={{
-                                                width: `${awayWidth}%`
+                                                width: `${Math.min(awayWidth * 1.8, 100)}%`
                                             }}
                                         />
 
                                     </div>
 
-                                    {/* Home bar extends from center to right */}
-                                    <div className="flex h-2.5 justify-start">
+                                    {/* Home comparison bar */}
+                                    <div className="flex h-1.5 justify-start md:h-2.5">
 
                                         <div
                                             className={`h-full rounded-full transition-all duration-300 ${homeBetter
-                                                ? "bg-orange-500"
-                                                : "bg-gray-500"
+                                                    ? "bg-orange-500"
+                                                    : "bg-gray-500"
                                                 }`}
                                             style={{
-                                                width: `${homeWidth}%`
+                                                width: `${Math.min(homeWidth * 1.8, 100)}%`
                                             }}
                                         />
 
@@ -272,8 +268,6 @@ export default function MatchupAnalyzer({
                     })}
 
                 </div>
-
-
 
             </div>
         </div>

@@ -1,4 +1,3 @@
-
 import type { TeamSeasonStats } from "../../api/teamApi";
 
 interface TeamStatisticsProps {
@@ -6,35 +5,40 @@ interface TeamStatisticsProps {
 }
 
 export default function TeamStatistics({
-                                           stats,
-                                       }: TeamStatisticsProps) {
+    stats,
+}: TeamStatisticsProps) {
 
+    // Format numerical statistics to one decimal place.
     function formatNumber(value: number | null | undefined) {
         return value == null ? "—" : value.toFixed(1);
     }
 
+    // Convert decimal values into percentages.
     function formatPercentage(value: number | null | undefined) {
         return value == null ? "—" : `${(value * 100).toFixed(1)}%`;
     }
 
     return (
-        <section className="space-y-4">
-            <h2 className="text-2xl font-bold text-white">
+        <section className="min-w-0 space-y-3 md:space-y-4">
+
+            <h2 className="text-lg font-bold text-white md:text-2xl">
                 Team Statistics
             </h2>
 
             {stats ? (
-                <div className="rounded-2xl border border-gray-800 bg-gray-900 p-6">
+                <div className="rounded-2xl border border-gray-800 bg-gray-900 p-3 md:p-6">
 
                     {/* Header */}
-                    <div className="mb-5 flex items-center justify-between">
-                        <h3 className="text-lg font-semibold text-orange-400">
+                    <div className="mb-2 flex items-center justify-between gap-2 md:mb-5">
+
+                        <h3 className="text-base font-semibold text-orange-400 md:text-lg">
                             Season Statistics
                         </h3>
 
-                        <span className="text-xs uppercase tracking-wider text-gray-500">
-              Per Game
-            </span>
+                        <span className="shrink-0 text-xs uppercase tracking-wider text-gray-500">
+                            Per Game
+                        </span>
+
                     </div>
 
                     {/* Statistics Grid */}
@@ -103,30 +107,31 @@ export default function TeamStatistics({
                             return (
                                 <div
                                     key={stat.label}
-                                    className="flex items-center justify-between gap-4 border-b border-gray-800 py-4"
+                                    className="flex min-w-0 items-center justify-between gap-2 border-b border-gray-800 py-2 md:gap-4 md:py-4"
                                 >
                                     {/* Statistic Name */}
-                                    <span className="text-sm text-gray-400">
-                    {stat.label}
-                  </span>
+                                    <span className="min-w-0 text-sm text-gray-400">
+                                        {stat.label}
+                                    </span>
 
                                     {/* Value + NBA Rank */}
-                                    <div className="flex shrink-0 items-center gap-3">
-                    <span className="min-w-14 text-right font-semibold tabular-nums text-white">
-                      {stat.value}
-                    </span>
+                                    <div className="flex shrink-0 items-center gap-2 md:gap-3">
+
+                                        <span className="min-w-12 whitespace-nowrap text-right text-sm font-semibold tabular-nums text-white md:min-w-14 md:text-base">
+                                            {stat.value}
+                                        </span>
 
                                         <span
-                                            className={`min-w-20 rounded-md px-2 py-1 text-center text-xs font-medium tabular-nums ${
-                                                isTopFive
+                                            className={`min-w-12 rounded-md px-2 py-1 text-center text-xs font-medium tabular-nums md:min-w-20 ${isTopFive
                                                     ? "bg-orange-500/15 text-orange-400"
                                                     : "bg-gray-800 text-gray-400"
-                                            }`}
+                                                }`}
                                         >
-                      {stat.rank == null || stat.rank <= 0
-                          ? "—"
-                          : `#${stat.rank}`}
-                    </span>
+                                            {stat.rank == null || stat.rank <= 0
+                                                ? "—"
+                                                : `#${stat.rank}`}
+                                        </span>
+
                                     </div>
                                 </div>
                             );
@@ -134,17 +139,19 @@ export default function TeamStatistics({
                     </div>
 
                     {/* Footer */}
-                    <p className="mt-5 text-xs text-gray-500">
+                    <p className="mt-3 text-xs text-gray-500 md:mt-5">
                         Rankings are based on all NBA teams in the regular season.
                     </p>
+
                 </div>
             ) : (
-                <div className="rounded-2xl border border-gray-800 bg-gray-900 p-6">
+                <div className="rounded-2xl border border-gray-800 bg-gray-900 p-3 md:p-6">
                     <p className="text-sm text-gray-400">
                         No team statistics available.
                     </p>
                 </div>
             )}
+
         </section>
     );
 }

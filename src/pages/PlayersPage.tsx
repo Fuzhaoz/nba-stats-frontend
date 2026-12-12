@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+﻿import { useEffect, useState } from "react";
 import {
     getActivePlayers,
     searchPlayers
@@ -231,7 +231,7 @@ export default function PlayersPage() {
 
                     {searchTerm.trim().length >= 2 && (
                         <div className="absolute left-0 right-0 top-full z-50
-                        mt-2 overflow-hidden rounded-lg
+                        mt-2 max-h-80 overflow-y-auto rounded-lg
                         border border-gray-700 bg-gray-900
                         shadow-xl">
 
@@ -309,7 +309,7 @@ export default function PlayersPage() {
                     No players found.
                 </p>
             ) : (
-                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3 xl:grid-cols-4">
                     {displayedPlayers.map((player) => (
                         <div key={player.playerId} className="relative">
 
@@ -324,7 +324,7 @@ export default function PlayersPage() {
                             {/* Navigate to the player detail page */}
                             <Link
                                 to={`/players/${player.playerId}`}
-                                className="block cursor-pointer"
+                                className="block h-full cursor-pointer"
                             >
                                 <PlayerCard player={player} />
                             </Link>

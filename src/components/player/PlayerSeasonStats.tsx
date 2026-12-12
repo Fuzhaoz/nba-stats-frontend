@@ -1,4 +1,3 @@
-
 import type { PlayerSeasonStats as SeasonStats } from "../../types/player";
 
 interface PlayerSeasonStatsProps {
@@ -6,8 +5,8 @@ interface PlayerSeasonStatsProps {
 }
 
 export default function PlayerSeasonStats({
-                                              stats
-                                          }: PlayerSeasonStatsProps) {
+    stats
+}: PlayerSeasonStatsProps) {
 
     // Primary season statistics.
     const primaryStats = [
@@ -32,38 +31,38 @@ export default function PlayerSeasonStats({
         `${stats.season}-${String(stats.season + 1).slice(-2)}`;
 
     return (
-        <section className="space-y-5 rounded-2xl border border-gray-800 bg-gray-950 p-5 md:p-6">
+        <section className="min-w-0 space-y-3 rounded-2xl border border-gray-800 bg-gray-950 p-3 md:space-y-5 md:p-6">
 
             {/* Section heading */}
-            <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center justify-between gap-1 md:gap-2">
 
-                <h2 className="text-xl font-bold text-white">
+                <h2 className="text-base font-bold text-white md:text-xl">
                     Season Averages
                 </h2>
 
-                <span className="text-sm text-gray-400">
+                <span className="text-xs text-gray-400 md:text-sm">
                     {seasonLabel} Regular Season
                 </span>
 
             </div>
 
             {/* Primary statistics */}
-            <div className="grid grid-cols-3 gap-3 md:gap-4">
+            <div className="grid grid-cols-3 gap-2 md:gap-4">
 
                 {primaryStats.map(stat => (
                     <div
                         key={stat.label}
-                        className="rounded-xl bg-gray-900 p-4 text-center md:p-6"
+                        className="min-w-0 rounded-xl bg-gray-900 px-2 py-3 text-center md:p-6"
                     >
-                        <p className="text-sm font-medium text-gray-400">
+                        <p className="text-xs font-medium text-gray-400 md:text-sm">
                             {stat.label}
                         </p>
 
-                        <p className="my-2 text-3xl font-black text-white md:text-5xl">
+                        <p className="my-1 text-2xl font-black text-white md:my-2 md:text-5xl">
                             {stat.value.toFixed(1)}
                         </p>
 
-                        <p className="text-xs text-gray-500 md:text-sm">
+                        <p className="text-[11px] text-gray-500 md:text-sm">
                             {stat.description}
                         </p>
                     </div>
@@ -72,18 +71,18 @@ export default function PlayerSeasonStats({
             </div>
 
             {/* Secondary statistics */}
-            <div className="grid grid-cols-4 gap-x-4 gap-y-6 border-t border-gray-800 pt-5 md:grid-cols-8">
+            <div className="grid grid-cols-4 gap-x-2 gap-y-3 border-t border-gray-800 pt-3 md:grid-cols-8 md:gap-x-4 md:gap-y-6 md:pt-5">
 
                 {secondaryStats.map(stat => (
                     <div
                         key={stat.label}
-                        className="space-y-1 text-center"
+                        className="space-y-0.5 text-center md:space-y-1"
                     >
-                        <p className="text-sm text-gray-400">
+                        <p className="text-xs text-gray-400 md:text-sm">
                             {stat.label}
                         </p>
 
-                        <p className="text-lg font-bold text-white md:text-xl">
+                        <p className="text-sm font-bold text-white md:text-xl">
                             {stat.value}
                         </p>
                     </div>

@@ -284,7 +284,7 @@ export default function PredictionCard({
             return null;
         }
         return (
-            <div className="rounded-xl border border-gray-800 bg-gray-900 p-6">
+            <div className="rounded-xl border border-gray-800 bg-gray-900 p-3 md:p-6">
                 <h2 className="mb-2 text-lg font-semibold">
                     Game Prediction
                 </h2>
@@ -327,7 +327,7 @@ export default function PredictionCard({
     // Handle unavailable spread data
     if (spreadHome === null) {
         return (
-            <div className="rounded-xl border border-gray-800 bg-gray-900 p-6">
+            <div className="rounded-xl border border-gray-800 bg-gray-900 p-3 md:p-6">
                 <h2 className="mb-2 text-lg font-semibold">
                     Game Prediction
                 </h2>
@@ -348,7 +348,7 @@ export default function PredictionCard({
     function formatSpread(spread: number): string {
         return spread > 0 ? `+${spread}` : String(spread);
     }
-    // Render a selectable team option.
+    // Render a responsive selectable team option.
     function renderTeamOption(
         side: PredictionSide,
         teamName: string,
@@ -374,37 +374,40 @@ export default function PredictionCard({
                     setError(null);
                     setSuccess(null);
                 }}
-                className={`flex flex-col items-center gap-3
-                rounded-xl border p-4 transition-colors
+                className={`flex min-w-0 items-center gap-2
+                rounded-xl border p-2.5 transition-colors
                 disabled:cursor-not-allowed
-                ${
-                    isSelected
+                md:flex-col md:gap-3 md:p-4 ${isSelected
                         ? "border-orange-500 bg-orange-500/10"
                         : "border-gray-700 bg-gray-800 hover:border-gray-500"
-                }`}
+                    }`}
             >
                 <img
                     src={getTeamLogo(abbreviation)}
                     alt={teamName}
-                    className="h-16 w-16 object-contain"
+                    className="h-10 w-10 shrink-0 object-contain md:h-16 md:w-16"
                 />
 
-                <span className="font-semibold">
-                {teamName}
-            </span>
+                <div className="flex min-w-0 flex-1 flex-col items-start gap-0.5 md:items-center md:gap-2">
 
-                <span className="text-2xl font-bold">
-                {formatSpread(spread)}
-            </span>
+                    <span className="break-words text-left text-sm font-semibold md:text-center md:text-base">
+                        {teamName}
+                    </span>
 
-                <span className="text-xs text-gray-400">
-                {side}
-            </span>
+                    <span className="text-lg font-bold tabular-nums md:text-2xl">
+                        {formatSpread(spread)}
+                    </span>
+
+                    <span className="text-[10px] text-gray-400 md:text-xs">
+                        {side}
+                    </span>
+
+                </div>
             </button>
         );
     }
     return (
-        <div className="rounded-xl border border-gray-800 bg-gray-900 p-6">
+        <div className="rounded-xl border border-gray-800 bg-gray-900 p-3 md:p-6">
 
             <h2 className="mb-2 text-lg font-semibold">
                 Game Prediction
@@ -456,7 +459,7 @@ export default function PredictionCard({
                         )}
                 </div>
             )}
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-2 gap-2 md:gap-4">
                 {renderTeamOption(
                     "AWAY",
                     game.awayTeam,
@@ -484,7 +487,7 @@ export default function PredictionCard({
                 <Link
                     to="/login"
                     className="mt-4 block w-full rounded-lg
-        bg-orange-500 py-3 text-center font-semibold
+        bg-orange-500 py-2.5 md:py-3 text-center font-semibold
         text-white hover:bg-orange-600"
                 >
                     Sign in to predict
@@ -511,7 +514,7 @@ export default function PredictionCard({
                         !hasChanges
                     }
                     className="mt-4 w-full rounded-lg
-        bg-orange-500 py-3 font-semibold text-white
+        bg-orange-500 py-2.5 md:py-3 font-semibold text-white
         hover:bg-orange-600
         disabled:cursor-not-allowed
         disabled:bg-gray-700

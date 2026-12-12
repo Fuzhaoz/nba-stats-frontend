@@ -132,28 +132,27 @@ export default function TeamDetailPage() {
 
 
     return (
-        <div className="space-y-8 text-white">
+        <div className="min-w-0 space-y-4 text-white md:space-y-8">
+
             <BackButton fallback="/teams" />
 
-
-
             {/* Team Header */}
-            <section className="relative rounded-2xl border border-gray-800 bg-gray-900 p-6">
+            <section className="relative rounded-2xl border border-gray-800 bg-gray-900 p-3 md:p-6">
 
                 {/* Favorite button */}
-                <div className="absolute right-3 top-3 z-10">
+                <div className="absolute right-2 top-2 z-10 md:right-3 md:top-3">
                     <FavoriteButton type="team" id={team.teamId} />
                 </div>
 
-                {/* Breadcrumb */}
-                <p className="mb-6 text-xs font-medium uppercase tracking-widest text-gray-500">
+                {/* Breadcrumb - Desktop only */}
+                <p className="mb-6 hidden text-xs font-medium uppercase tracking-widest text-gray-500 md:block">
                     Courtside / Teams / {team.teamName}
                 </p>
 
                 {/* Team Identity */}
-                <div className="flex flex-col gap-6 sm:flex-row sm:items-center">
+                <div className="flex items-center gap-3 md:gap-6">
 
-                    <div className="flex h-28 w-28 shrink-0 items-center justify-center rounded-2xl bg-gray-800 p-4">
+                    <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-xl bg-gray-800 p-2 md:h-28 md:w-28 md:rounded-2xl md:p-4">
                         <img
                             src={getTeamLogo(team.abbreviation)}
                             alt={`${team.teamName} logo`}
@@ -161,77 +160,84 @@ export default function TeamDetailPage() {
                         />
                     </div>
 
-                    <div className="flex-1">
-                        {/* Team name and favorite button */}
-                        <h1 className="text-3xl font-bold tracking-tight text-white md:text-4xl">
+                    <div className="min-w-0 flex-1">
+
+                        <h1 className="pr-8 text-xl font-bold tracking-tight text-white md:pr-0 md:text-4xl">
                             {team.teamName}
                         </h1>
 
-                        <p className="mt-2 text-sm text-gray-400">
+                        <p className="mt-1 text-xs text-gray-400 md:mt-2 md:text-sm">
                             {team.conference === "East" ? "Eastern" : "Western"} Conference
                             {" · "}
                             #{team.conferenceRank} Seed
                         </p>
 
-                        <div className="mt-4 flex flex-wrap items-center gap-3">
-                <span className="text-lg font-semibold text-emerald-400">
-                    {team.wins}W - {team.losses}L
-                </span>
+                        <div className="mt-2 flex flex-wrap items-center gap-2 md:mt-4 md:gap-3">
+
+                            <span className="text-sm font-semibold text-emerald-400 md:text-lg">
+                                {team.wins}W - {team.losses}L
+                            </span>
 
                             <span
-                                className={`rounded-full px-3 py-1 text-sm font-semibold ${
-                                    team.streak?.startsWith("W")
+                                className={`rounded-full px-2 py-1 text-xs font-semibold md:px-3 md:text-sm ${team.streak?.startsWith("W")
                                         ? "bg-emerald-500/10 text-emerald-400"
                                         : team.streak?.startsWith("L")
                                             ? "bg-red-500/10 text-red-400"
                                             : "bg-gray-800 text-gray-300"
-                                }`}
+                                    }`}
                             >
-    {                            team.streak} Streak
+                                {team.streak} Streak
                             </span>
+
                         </div>
                     </div>
                 </div>
 
                 {/* Season Information */}
-                <div className="mt-6 flex items-center justify-between border-t border-gray-800 pt-4">
-        <span className="text-sm text-gray-400">
-            Regular Season
-        </span>
+                <div className="mt-3 flex items-center justify-between border-t border-gray-800 pt-2 md:mt-6 md:pt-4">
 
-                    <span className="rounded-lg bg-gray-800 px-3 py-1 text-sm font-medium text-gray-200">
-            {season}-{String(season + 1).slice(-2)}
-        </span>
+                    <span className="text-xs text-gray-400 md:text-sm">
+                        Regular Season
+                    </span>
+
+                    <span className="rounded-lg bg-gray-800 px-2 py-1 text-xs font-medium text-gray-200 md:px-3 md:text-sm">
+                        {season}-{String(season + 1).slice(-2)}
+                    </span>
+
                 </div>
+
             </section>
 
             {/* Team Tabs */}
             <div className="flex border-b border-gray-800">
+
                 {(["overview", "roster", "games"] as const).map((tab) => (
                     <button
                         key={tab}
                         type="button"
                         onClick={() => setActiveTab(tab)}
-                        className={`flex-1 border-b-2 px-4 py-4 text-sm font-semibold capitalize transition-colors ${
-                            activeTab === tab
+                        className={`flex-1 border-b-2 px-2 py-3 text-sm font-semibold capitalize transition-colors md:px-4 md:py-4 ${activeTab === tab
                                 ? "border-orange-500 text-orange-400"
                                 : "border-transparent text-gray-400 hover:text-white"
-                        }`}
+                            }`}
                     >
                         {tab}
                     </button>
                 ))}
+
             </div>
 
             {/* Tab Content */}
             {activeTab === "overview" && (
-                <div className="space-y-8">
+                <div className="min-w-0 space-y-4 md:space-y-8">
+
                     <TeamStatistics stats={stats} />
 
                     <TeamRecentGames
                         teamId={Number(teamId)}
                         recentGames={recentGames}
                     />
+
                 </div>
             )}
 
@@ -242,11 +248,9 @@ export default function TeamDetailPage() {
             {activeTab === "games" && teamId && (
                 <TeamGames
                     teamId={Number(teamId)}
-                    season={2026}
+                    season={season}
                 />
             )}
-
-
 
         </div>
     );

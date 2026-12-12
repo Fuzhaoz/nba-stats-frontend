@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import type { PlayerGameLog } from "../../types/player";
 import { getTeamLogo } from "../../utils/teamUtils";
@@ -11,9 +10,9 @@ interface PlayerGameLogsProps {
 }
 
 export default function PlayerGameLogs({
-                                           games,
-                                           season
-                                       }: PlayerGameLogsProps) {
+    games,
+    season
+}: PlayerGameLogsProps) {
 
     const [showAll, setShowAll] = useState(false);
 
@@ -47,6 +46,8 @@ export default function PlayerGameLogs({
     const seasonLabel =
         `${season}-${String(season + 1).slice(-2)}`;
 
+    const cellClass = "px-2 py-2 md:px-3 md:py-4";
+
     // Format made and attempted shots.
     function formatShooting(
         made: number | null,
@@ -60,17 +61,22 @@ export default function PlayerGameLogs({
         return `${made}-${attempted}`;
     }
 
+    // Display a compact date on mobile screens.
+    function formatShortDate(date: string): string {
+        return date.slice(5, 10).replace("-", "/");
+    }
+
     return (
-        <section className="space-y-5 rounded-2xl border border-gray-800 bg-gray-950 p-5 md:p-6">
+        <section className="min-w-0 space-y-3 rounded-2xl border border-gray-800 bg-gray-950 p-3 md:space-y-5 md:p-6">
 
             {/* Section heading */}
-            <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center justify-between gap-1 md:gap-2">
 
-                <h2 className="text-xl font-bold text-white">
+                <h2 className="text-base font-bold text-white md:text-xl">
                     {showAll ? "Game Logs" : "Last 5 Games"}
                 </h2>
 
-                <span className="text-sm text-gray-400">
+                <span className="text-xs text-gray-400 md:text-sm">
                     {seasonLabel} Season
                 </span>
 
@@ -81,140 +87,154 @@ export default function PlayerGameLogs({
                     No games available.
                 </p>
             ) : (
-                <div className="overflow-x-auto">
+                <div className="w-full min-w-0 overflow-x-auto">
 
-                    <table className="w-full whitespace-nowrap text-sm">
+                    <table className="w-full min-w-max whitespace-nowrap text-xs tabular-nums md:text-sm">
 
                         {/* Table heading */}
                         <thead className="border-b border-gray-800 text-gray-400">
-                        <tr>
-                            {columns.map(column => (
-                                <th
-                                    key={column}
-                                    className="px-3 py-3 text-left font-medium"
-                                >
-                                    {column}
-                                </th>
-                            ))}
-                        </tr>
+                            <tr>
+                                {columns.map(column => (
+                                    <th
+                                        key={column}
+                                        className="px-2 py-2 text-left font-medium md:px-3 md:py-3"
+                                    >
+                                        {column === "Result" ? (
+                                            <>
+                                                <span className="md:hidden">
+                                                    W/L
+                                                </span>
+                                                <span className="hidden md:inline">
+                                                    Result
+                                                </span>
+                                            </>
+                                        ) : column}
+                                    </th>
+                                ))}
+                            </tr>
                         </thead>
 
                         {/* Game records */}
                         <tbody className="divide-y divide-gray-800">
 
-                        {visibleGames.map(game => {
+                            {visibleGames.map(game => {
 
-                            const opponentLogo =
-                                getTeamLogo(game.opponent);
+                                const opponentLogo =
+                                    getTeamLogo(game.opponent);
 
-                            return (
-                                <tr
-                                    key={game.gameId}
-                                    className="text-white transition hover:bg-gray-900"
-                                >
+                                return (
+                                    <tr
+                                        key={game.gameId}
+                                        className="text-white transition hover:bg-gray-900"
+                                    >
 
-                                    {/* Game date */}
-                                    <td className="px-3 py-4">
-                                        <Link
-                                            to={`/games/${game.gameId}`}
-                                            state={{ from: location.pathname }}
-                                            className="hover:underline"
-                                        >
-                                            {game.datetime
-                                                ? formatGameDate(game.datetime)
-                                                : game.date}
-                                        </Link>
-                                    </td>
+                                        {/* Game date */}
+                                        <td className={cellClass}>
+                                            <Link
+                                                to={`/games/${game.gameId}`}
+                                                state={{ from: location.pathname }}
+                                                className="hover:underline"
+                                            >
+                                                <span className="md:hidden">
+                                                    {formatShortDate(game.date)}
+                                                </span>
 
-                                    {/* Opponent */}
-                                    <td className="px-3 py-4">
-                                        <div className="flex items-center gap-2">
+                                                <span className="hidden md:inline">
+                                                    {game.datetime
+                                                        ? formatGameDate(game.datetime)
+                                                        : game.date}
+                                                </span>
+                                            </Link>
+                                        </td>
+
+                                        {/* Opponent */}
+                                        <td className={cellClass}>
+                                            <div className="flex items-center gap-1 md:gap-2">
 
                                                 <span className="text-gray-400">
                                                     {game.home ? "vs" : "@"}
                                                 </span>
 
-                                            {opponentLogo && (
-                                                <img
-                                                    src={opponentLogo}
-                                                    alt={game.opponent}
-                                                    className="h-7 w-7 object-contain"
-                                                />
-                                            )}
+                                                {opponentLogo && (
+                                                    <img
+                                                        src={opponentLogo}
+                                                        alt={game.opponent}
+                                                        className="h-5 w-5 shrink-0 object-contain md:h-7 md:w-7"
+                                                    />
+                                                )}
 
-                                            <span>
+                                                <span>
                                                     {game.opponent}
                                                 </span>
 
-                                        </div>
-                                    </td>
-
-                                    {/* Game result */}
-                                    <td className={`px-3 py-4 font-semibold ${
-                                        game.result === "W"
-                                            ? "text-green-400"
-                                            : game.result === "L"
-                                                ? "text-red-400"
-                                                : "text-gray-400"
-                                    }`}>
-                                        {game.result ?? "—"}
-                                    </td>
-
-                                    {/* Player statistics */}
-                                    {!game.played ? (
-                                        <td
-                                            colSpan={10}
-                                            className="px-3 py-4 text-center text-gray-500"
-                                        >
-                                            DNP
+                                            </div>
                                         </td>
-                                    ) : (
-                                        <>
-                                            <td className="px-3 py-4">
-                                                {game.minutes ?? "—"}
-                                            </td>
 
-                                            <td className="px-3 py-4 font-bold">
-                                                {game.points ?? "—"}
-                                            </td>
+                                        {/* Game result */}
+                                        <td className={`${cellClass} font-semibold ${game.result === "W"
+                                                ? "text-green-400"
+                                                : game.result === "L"
+                                                    ? "text-red-400"
+                                                    : "text-gray-400"
+                                            }`}>
+                                            {game.result ?? "—"}
+                                        </td>
 
-                                            <td className="px-3 py-4">
-                                                {game.rebounds ?? "—"}
+                                        {/* Player statistics */}
+                                        {!game.played ? (
+                                            <td
+                                                colSpan={10}
+                                                className={`${cellClass} text-center text-gray-500`}
+                                            >
+                                                DNP
                                             </td>
+                                        ) : (
+                                            <>
+                                                <td className={cellClass}>
+                                                    {game.minutes ?? "—"}
+                                                </td>
 
-                                            <td className="px-3 py-4">
-                                                {game.assists ?? "—"}
-                                            </td>
+                                                <td className={`${cellClass} font-bold`}>
+                                                    {game.points ?? "—"}
+                                                </td>
 
-                                            <td className="px-3 py-4">
-                                                {game.steals ?? "—"}
-                                            </td>
+                                                <td className={cellClass}>
+                                                    {game.rebounds ?? "—"}
+                                                </td>
 
-                                            <td className="px-3 py-4">
-                                                {game.blocks ?? "—"}
-                                            </td>
+                                                <td className={cellClass}>
+                                                    {game.assists ?? "—"}
+                                                </td>
 
-                                            <td className="px-3 py-4">
-                                                {game.turnovers ?? "—"}
-                                            </td>
+                                                <td className={cellClass}>
+                                                    {game.steals ?? "—"}
+                                                </td>
 
-                                            <td className="px-3 py-4">
-                                                {formatShooting(game.fgm, game.fga)}
-                                            </td>
+                                                <td className={cellClass}>
+                                                    {game.blocks ?? "—"}
+                                                </td>
 
-                                            <td className="px-3 py-4">
-                                                {formatShooting(game.fg3m, game.fg3a)}
-                                            </td>
+                                                <td className={cellClass}>
+                                                    {game.turnovers ?? "—"}
+                                                </td>
 
-                                            <td className="px-3 py-4">
-                                                {formatShooting(game.ftm, game.fta)}
-                                            </td>
-                                        </>
-                                    )}
+                                                <td className={cellClass}>
+                                                    {formatShooting(game.fgm, game.fga)}
+                                                </td>
 
-                                </tr>
-                            );
-                        })}
+                                                <td className={cellClass}>
+                                                    {formatShooting(game.fg3m, game.fg3a)}
+                                                </td>
+
+                                                <td className={cellClass}>
+                                                    {formatShooting(game.ftm, game.fta)}
+                                                </td>
+                                            </>
+                                        )}
+
+                                    </tr>
+                                );
+                            })}
 
                         </tbody>
 
@@ -229,7 +249,7 @@ export default function PlayerGameLogs({
                     type="button"
                     aria-expanded={showAll}
                     onClick={() => setShowAll(previous => !previous)}
-                    className="w-full rounded-lg border border-gray-800 py-3 text-sm font-medium text-gray-300 transition hover:bg-gray-900 hover:text-white"
+                    className="w-full rounded-lg border border-gray-800 py-2 text-xs font-medium text-gray-300 transition hover:bg-gray-900 hover:text-white md:py-3 md:text-sm"
                 >
                     {showAll
                         ? "Show Less"
