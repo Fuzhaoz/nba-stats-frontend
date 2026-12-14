@@ -86,7 +86,7 @@ export function FavoritesProvider({
                     setFavoritePlayers(players);
                 }
 
-            } catch (error) {
+            } catch {
 
                 if (!cancelled) {
                     setError("Failed to load favorites");
@@ -162,7 +162,7 @@ export function FavoritesProvider({
             if (sessionToken === getToken()) {
                 setFavoriteTeams(teams);
             }
-            
+
 
         } catch (error) {
 
@@ -227,20 +227,21 @@ export function FavoritesProvider({
             // Only update state for the same session
             if (sessionToken === getToken()) {
                 setFavoritePlayers(players);
-            }}
-
-             catch (error) {
-
-                // Mark favorite data as potentially outdated
-                if (sessionToken === getToken()) {
-                    setError("Failed to synchronize favorites");
-                }
-
-                // Propagate the error to the calling component
-                throw error;
-
             }
-         finally {
+        }
+
+        catch (error) {
+
+            // Mark favorite data as potentially outdated
+            if (sessionToken === getToken()) {
+                setError("Failed to synchronize favorites");
+            }
+
+            // Propagate the error to the calling component
+            throw error;
+
+        }
+        finally {
 
             // Release the request lock
             updatingRef.current = false;

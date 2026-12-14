@@ -233,10 +233,3 @@ function formatWeekday(date: string): string {
     });
 }
 
-// Format game time using the local timezone
-export function formatGameTime(datetime: string): string {
-    return new Date(datetime).toLocaleTimeString(undefined, {
-        hour: "numeric",
-        minute: "2-digit"
-    });
-}

@@ -40,7 +40,7 @@ export default function SeasonLeaders() {
                     setLeaders(data);
                 }
 
-            } catch (err) {
+            } catch {
                 if (!cancelled) {
                     setError("Failed to load season leaders.");
                 }
