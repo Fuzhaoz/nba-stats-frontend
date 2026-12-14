@@ -27,7 +27,12 @@ export default function GameDetailPage() {
     const season = detail
         ? getNBASeason(detail.game.date)
         : null;
+    // Extract game states used by the polling effect
+    const gameStatus = detail?.game.status;
+    const boxScoreSynced = detail?.game.boxScoreSynced;
+    const loadedGameId = detail?.game.id;
 
+    // Load the initial game detail when the game ID changes
     useEffect(() => {
         const id = Number(gameId);
 
@@ -39,6 +44,7 @@ export default function GameDetailPage() {
 
         let cancelled = false;
 
+        // Fetch the initial game data
         async function loadGameDetail() {
             try {
                 setLoading(true);
@@ -67,49 +73,67 @@ export default function GameDetailPage() {
         };
     }, [gameId]);
 
-    useEffect(() => {
-        if (!detail) return;
 
+    // Refresh game details based on the current game status
+    useEffect(() => {
+        const id = Number(gameId);
+
+        // Wait until the correct game has been loaded
         if (
-            detail.game.status === "Final" &&
-            detail.game.boxScoreSynced === true
+            !Number.isInteger(id) ||
+            id <= 0 ||
+            loadedGameId !== id ||
+            gameStatus === undefined
+        ) return;
+
+        // Stop polling when the final box score is available
+        if (
+            gameStatus === "Final" &&
+            boxScoreSynced === true
         ) return;
 
         let cancelled = false;
+
         const refreshInterval =
-            detail.game.status === "Live" ? 15000 : 60000;
+            gameStatus === "Live" ? 15000 : 60000;
 
         const interval = setInterval(async () => {
             try {
-                const data = await getGameDetail(Number(gameId));
+                const data = await getGameDetail(id);
 
                 if (!cancelled) {
                     setDetail(data);
                 }
             } catch (error) {
-                console.error("Failed to refresh game detail:", error);
+                if (!cancelled) {
+                    console.error(
+                        "Failed to refresh game detail:",
+                        error
+                    );
+                }
             }
         }, refreshInterval);
 
+        // Clear the timer when dependencies change
         return () => {
             cancelled = true;
             clearInterval(interval);
         };
     }, [
         gameId,
-        detail?.game.status,
-        detail?.game.boxScoreSynced
+        loadedGameId,
+        gameStatus,
+        boxScoreSynced
     ]);
 
 
-
+    // Load team standings for the game's season
     useEffect(() => {
-        if (season === null) {
-            return;
-        }
+        if (season === null) return;
 
         let cancelled = false;
 
+        // Fetch standings for the selected season
         async function loadStandings(season: number) {
             try {
                 const data = await getStandings(season);
@@ -122,7 +146,10 @@ export default function GameDetailPage() {
                 }
             } catch (error) {
                 if (!cancelled) {
-                    console.error("Failed to load standings:", error);
+                    console.error(
+                        "Failed to load standings:",
+                        error
+                    );
                 }
             }
         }
@@ -133,7 +160,6 @@ export default function GameDetailPage() {
             cancelled = true;
         };
     }, [season]);
-
 
     if (loading) {
         return <div>Loading game detail...</div>;

@@ -70,3 +70,4 @@ export function addDays(date: string, amount: number): string {
     result.setUTCDate(result.getUTCDate() + amount);
     return result.toISOString().slice(0, 10);
 }
+

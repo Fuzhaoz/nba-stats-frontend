@@ -46,7 +46,7 @@ export default function TodayGames() {
                     setError(null);
                 }
 
-            } catch (err) {
+            } catch  {
                 if (!cancelled) {
                     setError("Failed to load today's games.");
                 }
