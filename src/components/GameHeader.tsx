@@ -1,4 +1,5 @@
 import type { Game } from "../types/game";
+import { Link } from "react-router-dom";
 import { getTeamLogo } from "../utils/teamUtils";
 import {
     formatGameTime,
@@ -63,26 +64,34 @@ export default function GameHeader({ game }: GameHeaderProps) {
             <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 md:grid-cols-3">
 
                 {/* Away team */}
-                <div className="flex min-w-0 flex-col items-center gap-1 md:gap-2">
-
+                {/* Link to the away team's detail page */}
+                <Link
+                    to={`/teams/${game.visitorTeamId}`}
+                    className="group flex min-w-0 flex-col items-center
+               gap-1 md:gap-2"
+                >
                     <img
                         src={getTeamLogo(game.awayTeamAbbreviation)}
                         alt={game.awayTeam}
-                        className="h-12 w-12 object-contain md:h-24 md:w-24"
+                        className="h-12 w-12 object-contain transition-transform
+                   group-hover:scale-110 md:h-24 md:w-24"
                     />
 
-                    <h2 className="text-center text-base font-bold leading-tight md:text-xl">
+                    <h2 className="text-center text-base font-bold leading-tight
+                   transition-colors group-hover:text-orange-400
+                   md:text-xl">
                         {game.awayTeam}
                     </h2>
 
-                    <div className="flex items-center gap-1 text-xs text-gray-400 md:gap-2 md:text-sm">
+                    <div className="flex items-center gap-1 text-xs
+                    text-gray-400 md:gap-2 md:text-sm">
                         <span>{game.awayTeamRecord ?? "--"}</span>
                         <span className="text-gray-600">·</span>
                         <span className="text-[10px] md:text-xs">
                             AWAY
                         </span>
                     </div>
-                </div>
+                </Link>
 
                 {/* Score or start time */}
                 <div className="flex flex-col items-center gap-1 md:gap-2">
@@ -131,27 +140,34 @@ export default function GameHeader({ game }: GameHeaderProps) {
                     )}
                 </div>
 
-                {/* Home team */}
-                <div className="flex min-w-0 flex-col items-center gap-1 md:gap-2">
-
+                {/* Link to the home team's detail page */}
+                <Link
+                    to={`/teams/${game.homeTeamId}`}
+                    className="group flex min-w-0 flex-col items-center
+               gap-1 md:gap-2"
+                >
                     <img
                         src={getTeamLogo(game.homeTeamAbbreviation)}
                         alt={game.homeTeam}
-                        className="h-12 w-12 object-contain md:h-24 md:w-24"
+                        className="h-12 w-12 object-contain transition-transform
+                   group-hover:scale-110 md:h-24 md:w-24"
                     />
 
-                    <h2 className="text-center text-base font-bold leading-tight md:text-xl">
+                    <h2 className="text-center text-base font-bold leading-tight
+                   transition-colors group-hover:text-orange-400
+                   md:text-xl">
                         {game.homeTeam}
                     </h2>
 
-                    <div className="flex items-center gap-1 text-xs text-gray-400 md:gap-2 md:text-sm">
+                    <div className="flex items-center gap-1 text-xs
+                    text-gray-400 md:gap-2 md:text-sm">
                         <span>{game.homeTeamRecord ?? "--"}</span>
                         <span className="text-gray-600">·</span>
                         <span className="text-[10px] md:text-xs">
                             HOME
                         </span>
                     </div>
-                </div>
+                </Link>
 
             </div>
         </div>
