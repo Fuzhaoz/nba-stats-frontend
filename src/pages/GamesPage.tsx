@@ -8,6 +8,9 @@ import type { Game, PredictableGame } from "../types/game";
 import type { TeamRecord } from "../api/standingsApi";
 import { useFavorites } from "../hooks/useFavorites";
 import { sortFavoriteGames } from "../utils/favoriteUtils";
+import { useAuth } from "../hooks/useAuth";
+import { getMyPredictions } from "../api/predictionApi";
+import type { PredictionResponse } from "../types/prediction";
 import {
     getTodayDate,
     getNBASeason,
@@ -43,7 +46,10 @@ export default function GamesPage() {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
     const [searchParams, setSearchParams] = useSearchParams();
+    const { user, isAuthenticated, loading: authLoading } = useAuth();
 
+    const [myPredictions, setMyPredictions] =
+        useState<PredictionResponse[]>([]);
     // Store games available for prediction
     const [predictableGames, setPredictableGames] =
         useState<PredictableGame[]>([]);
@@ -53,6 +59,42 @@ export default function GamesPage() {
     // Determine whether prediction mode is enabled
     const isPredictionMode =
         searchParams.get("filter") === "predictable";
+    // Load saved predictions for the current user
+    useEffect(() => {
+        let cancelled = false;
+
+        setMyPredictions([]);
+
+        if (!isPredictionMode || authLoading || !isAuthenticated) {
+            return;
+        }
+
+        async function loadMyPredictions() {
+            try {
+                const data = await getMyPredictions();
+
+                if (!cancelled) {
+                    setMyPredictions(data);
+                }
+            } catch (error) {
+                console.error("Failed to load predictions:", error);
+            }
+        }
+
+        void loadMyPredictions();
+
+        return () => {
+            cancelled = true;
+        };
+    }, [isPredictionMode, isAuthenticated, authLoading, user?.id]);
+
+    // Index predictions by game ID for quick lookup
+    const predictionMap = new Map(
+        myPredictions.map(prediction => [
+            prediction.gameId,
+            prediction
+        ])
+    );
 
     function setSelectedDate(date: string) {
         // Preserve existing URL parameters
@@ -242,6 +284,11 @@ export default function GamesPage() {
             <GameCard
                 key={game.id}
                 spreadHome={spreadHome}
+                prediction={
+                    isPredictionMode && isAuthenticated
+                        ? predictionMap.get(game.id)
+                        : undefined
+                }
                 game={{
                     ...game,
                     awayTeamRecord: awayRecord
