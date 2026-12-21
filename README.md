@@ -1,202 +1,341 @@
-# COURTSIDE — NBA Stats Frontend
 
-COURTSIDE is a full-stack NBA statistics and analytics platform for basketball fans who want to follow games, explore player and team performance, and analyse matchups.
+# COURTSIDE — NBA Analytics Frontend
 
-This repository contains the frontend application, built with React, TypeScript, Vite and Tailwind CSS. It consumes REST APIs provided by a Spring Boot backend backed by PostgreSQL.
+[![Frontend CI](https://github.com/Fuzhaoz/nba-stats-frontend/actions/workflows/ci.yml/badge.svg)](https://github.com/Fuzhaoz/nba-stats-frontend/actions/workflows/ci.yml)
+[![Frontend CD](https://github.com/Fuzhaoz/nba-stats-frontend/actions/workflows/cd.yml/badge.svg)](https://github.com/Fuzhaoz/nba-stats-frontend/actions/workflows/cd.yml)
 
-Backend repository: https://github.com/Fuzhaoz/nba-stats-api
+**Live Demo:** https://d29v7mdojqhia2.cloudfront.net/
 
-## Features
+**Backend Repository:** [nba-stats-api](https://github.com/Fuzhaoz/nba-stats-api)
 
-### Games
-- Daily schedules, live scores and historical results
-- Game details, box scores and quarter-by-quarter scoring
-- Team matchup comparisons, game odds and injury reports
-- Game prediction challenges
+## Overview
 
-### Teams
-- Conference standings and team season statistics
-- Team profiles and rosters
+COURTSIDE is a full-stack NBA analytics platform built
+for basketball fans who enjoy exploring the game through data.
 
-### Players
-- Player directory with pagination, name search and team filtering
-- Player profiles, season statistics and individual game logs
-- Statistical leaders and injury information
+The frontend provides an interactive and responsive
+interface for browsing live scores, team performance,
+player statistics, injury reports and game predictions.
 
-### User Features
-- Registration and JWT-based authentication
-- User profiles
+Built with React and TypeScript, the application consumes
+REST APIs provided by a Spring Boot backend and is
+deployed on AWS through an automated CI/CD pipeline.
+
+## Screenshots
+
+### Dashboard
+
+![Dashboard](https://raw.githubusercontent.com/Fuzhaoz/nba-stats-api/master/docs/screenshots/dashboard.png)
+
+### Game and Player Analytics
+
+| Game Analysis | Player Profile |
+|---|---|
+| ![Game Detail](https://raw.githubusercontent.com/Fuzhaoz/nba-stats-api/master/docs/screenshots/game%20detail.png) | ![Player Profile](https://raw.githubusercontent.com/Fuzhaoz/nba-stats-api/master/docs/screenshots/player.png) |
+
+### Teams and Standings
+
+| Teams | Conference Standings |
+|---|---|
+| ![Teams](https://raw.githubusercontent.com/Fuzhaoz/nba-stats-api/master/docs/screenshots/teams.png) | ![Standings](https://raw.githubusercontent.com/Fuzhaoz/nba-stats-api/master/docs/screenshots/standings.png) |
+
+### Players and Predictions
+
+| Player Directory | Prediction Challenge |
+|---|---|
+| ![Players](https://raw.githubusercontent.com/Fuzhaoz/nba-stats-api/master/docs/screenshots/players.png) | ![Predictions](https://raw.githubusercontent.com/Fuzhaoz/nba-stats-api/master/docs/screenshots/prediction.png) |
+
+## Key Features
+
+### Game Tracking
+
+- Daily NBA schedules and live scores
+- Detailed game results and box scores
+- Quarter-by-quarter scoring
+- Team matchup comparisons
+- Game odds and injury reports
+- Adaptive polling based on game status
+
+### Team and Player Analytics
+
+- Eastern and Western Conference standings
+- Team profiles, rosters and season statistics
+- Player search, pagination and team filtering
+- Individual player statistics and game logs
+- Statistical leaderboards
+
+### User Experience
+
+- User registration and login
+- JWT-based authentication
+- Personal profiles
 - Favourite teams and players
-- Predictions and prediction leaderboards
+- Game prediction challenges
+- Prediction editing and leaderboards
+- Responsive desktop and mobile layouts
 
 ## Technology Stack
 
-| Technology | Purpose |
+| Category | Technologies |
 |---|---|
-| React 19 | Component-based user interface |
-| TypeScript | Static typing and API data models |
-| Vite | Development server and production build |
-| Tailwind CSS | Responsive styling |
-| REST APIs | Backend communication |
-| JWT | Authenticated API requests |
-| npm | Dependency management |
+| UI Framework | React 19 |
+| Language | TypeScript |
+| Build Tool | Vite |
+| Styling | Tailwind CSS |
+| Routing | React Router |
+| State Management | React Hooks and Context API |
+| API Integration | Fetch API, REST, JSON |
+| Authentication | JWT |
+| Code Quality | ESLint, TypeScript |
+| Package Management | npm |
+| Hosting | Amazon S3, CloudFront |
+| Cloud Authentication | AWS IAM, OIDC |
+| CI/CD | GitHub Actions |
 
 ## Application Architecture
 
 ```mermaid
 flowchart TD
-    A[React Pages] --> B[Reusable Components]
-    A --> C[API Modules]
-    C --> D[Central API Client]
-    E[Environment Configuration] --> D
-    D -->|HTTP / JSON| F[Spring Boot Backend]
-    F -->|JDBC| G[(PostgreSQL)]
+    U[User]
+    P[React Pages]
+    C[Reusable Components]
+    H[Hooks and Context Providers]
+    A[API Client]
+    B[Spring Boot REST API]
+    D[(PostgreSQL)]
+
+    U --> P
+    P --> C
+    P --> H
+    P --> A
+    H --> A
+    A -->|HTTPS / JSON / JWT| B
+    B --> D
 ```
 
-Pages coordinate data fetching and user interactions. Reusable components handle presentation, while API modules and TypeScript models separate backend communication from UI logic.
+The frontend separates page-level functionality,
+reusable UI components, application state,
+API communication and TypeScript data models.
 
 ## Engineering Decisions
 
+### Component-Based Architecture
+
+Reusable components are used for game cards, player
+statistics, team comparisons, injury reports and
+other shared interface elements.
+
+This reduces duplicated UI logic and keeps page
+components focused on their specific responsibilities.
+
+### Type-Safe API Integration
+
+TypeScript interfaces define the expected structures
+of backend API responses.
+
+API communication is separated from presentation logic,
+making components easier to maintain and reducing
+inconsistencies between pages.
+
 ### Centralised API Configuration
 
-The API base URL is configured through `VITE_API_BASE_URL` and managed in `src/config/apiConfig.ts`. This allows the same frontend source code to work with local, Docker-based and future production backend environments.
+The backend base URL is configured through
+`VITE_API_BASE_URL`.
 
-### API Client and Type Safety
+A shared API client handles authenticated requests
+and centralises common request behaviour.
 
-A shared API client centralises request handling, authentication headers and response processing. TypeScript interfaces describe API payloads and frontend data models. Where necessary, API responses are mapped into the structures used by UI components.
+Development and production environments can use
+different backend URLs without modifying application code.
 
-### Component-Based Design
+### Authentication and Shared State
 
-Reusable components separate presentation from page-level logic. Player cards, injury status badges, injury reports and matchup comparisons provide consistent presentation across relevant pages.
+React Context and hooks manage authentication
+and shared user-specific state.
 
-### Pagination and Filtering
+JWT tokens are attached to authenticated API requests,
+while public basketball data remains accessible
+without requiring an account.
 
-The player directory uses backend pagination, name search and team filtering rather than loading the entire player dataset into the browser.
+### Adaptive Data Refresh
 
-### Authentication
+Game details are refreshed according to game status.
 
-The frontend uses JWT-based authentication provided by the backend. Authenticated requests include a Bearer token. The backend remains responsible for validating credentials, tokens and access permissions.
+Live games use more frequent polling, while completed
+games stop polling once box score data is synchronised.
 
-### Injury Information
+Polling intervals are cleaned up when components
+unmount or their dependencies change.
 
-Injury reports display the latest available information from the external data provider. They do not represent confirmed game-specific starting lineups or participation decisions. Estimated return dates are displayed as date-only values without unnecessary time zone conversion.
+This avoids unnecessary API requests and reduces
+background network activity.
 
-## Getting Started
+### Responsive Design
+
+The interface adapts to desktop and mobile screen sizes.
+
+Responsive layouts are applied to navigation,
+game cards, statistics tables, matchup comparisons
+and prediction leaderboards.
+
+## Production Architecture
+
+```mermaid
+flowchart TD
+    U[User Browser]
+    CF[Amazon CloudFront]
+    S3[Private Amazon S3 Bucket]
+    NG[Nginx Reverse Proxy]
+    APP[Spring Boot on EC2]
+    DB[(Amazon RDS PostgreSQL)]
+
+    U -->|HTTPS| CF
+    CF -->|Origin Access Control| S3
+    U -->|HTTPS REST API| NG
+    NG --> APP
+    APP --> DB
+```
+
+The production frontend is built into static files
+and stored in a private Amazon S3 bucket.
+
+CloudFront delivers the application over HTTPS using
+Origin Access Control to access the S3 origin.
+
+Client-side routing is supported through CloudFront
+error response configuration, allowing users to
+refresh application routes directly.
+
+## CI/CD Pipeline
+
+```mermaid
+flowchart TD
+    A[Push / Pull Request]
+    B[Frontend CI]
+    C[Install Dependencies]
+    D[Dependency Audit]
+    E[ESLint]
+    F[TypeScript and Vite Build]
+    G[Upload Build Artifact]
+    H[Successful Main Branch CI]
+    I[AWS OIDC Authentication]
+    J[Deploy to S3]
+    K[CloudFront Invalidation]
+    L[Verify Deployment]
+
+    A --> B --> C --> D --> E --> F --> G
+    G --> H --> I --> J --> K --> L
+```
+
+### Continuous Integration
+
+The CI workflow performs:
+
+- Reproducible dependency installation using `npm ci`
+- Dependency vulnerability auditing
+- ESLint validation
+- TypeScript compilation
+- Vite production build
+- Build artifact publication
+
+### Continuous Deployment
+
+After a successful CI run on the main branch,
+the CD workflow:
+
+1. Verifies that the commit is current.
+2. Downloads the build artifact from the CI run.
+3. Authenticates with AWS using OIDC.
+4. Uploads static assets to S3.
+5. Uploads the entry HTML file.
+6. Invalidates the CloudFront cache.
+7. Waits for invalidation to complete.
+8. Verifies the deployed HTML against the CI artifact.
+
+AWS authentication uses temporary credentials rather
+than long-lived AWS access keys stored in GitHub.
+
+Static assets are uploaded before `index.html` to
+reduce the risk of the application referencing
+files that have not yet been deployed.
+
+## Local Development
 
 ### Prerequisites
 
-- Node.js 22.12+ (or a compatible newer version)
+- Node.js 22
 - npm
 - Git
 - A running COURTSIDE backend
 
-### 1. Clone the Repository
+### Clone the Repository
 
 ```bash
 git clone https://github.com/Fuzhaoz/nba-stats-frontend.git
 cd nba-stats-frontend
 ```
 
-### 2. Install Dependencies
+### Install Dependencies
 
 ```bash
-npm install
+npm ci
 ```
 
-### 3. Configure Environment Variables
+### Configure Environment Variables
 
-Copy `.env.example` to `.env.local`.
+Create a `.env.local` file in the project root.
 
-Windows PowerShell:
+For a locally running Spring Boot backend:
 
-```powershell
-Copy-Item .env.example .env.local
+```env
+VITE_API_BASE_URL=http://localhost:8080
 ```
 
-macOS / Linux:
+For the Docker Compose backend:
 
-```bash
-cp .env.example .env.local
-```
-
-Choose the API base URL for your backend environment:
-
-| Environment | API Base URL |
-|---|---|
-| Local Spring Boot | `http://localhost:8080` |
-| Docker Compose | `http://localhost:9090` |
-| Production | Deployment-specific HTTPS URL (planned) |
-
-For the Docker environment:
-
-```properties
+```env
 VITE_API_BASE_URL=http://localhost:9090
 ```
 
-Restart the Vite development server after changing environment variables. Variables prefixed with `VITE_` are exposed to client-side code and must not contain passwords, private API keys or JWT signing secrets.
+See `.env.example` for reference.
 
-### 4. Start the Backend
+Vite environment variables are included in the client
+build and must not contain private credentials or secrets.
 
-Follow the instructions in the [backend repository](https://github.com/Fuzhaoz/nba-stats-api) to run Spring Boot locally or start its Docker Compose environment.
-
-For Docker Compose, run the following from the backend repository after configuring its environment files and external Docker resources:
-
-```bash
-docker compose up -d --build
-```
-
-Verify the Docker backend at `http://localhost:9090/actuator/health`.
-
-A newly initialised database requires NBA data synchronisation or restoration from a compatible backup before basketball data is available.
-
-### 5. Start the Frontend
-
-From the frontend repository:
+### Start the Development Server
 
 ```bash
 npm run dev
 ```
 
-The development server is available at `http://localhost:5173` by default.
+Default development URL:
 
-The backend must allow the frontend origin through its CORS configuration.
+`http://localhost:5173`
 
-## Local Docker Integration
+Ensure the backend CORS configuration allows
+the frontend development origin.
 
-The frontend runs on the host through Vite, while the backend and database run in Docker Compose.
+## Build and Code Quality
 
-```mermaid
-flowchart TD
-    A["Browser / React :5173"]
-    subgraph Docker Compose
-        B["Spring Boot :8080"]
-        C[("PostgreSQL :5432")]
-        D[(Persistent Volume)]
-        B -->|JDBC| C
-        C --- D
-    end
-    A -->|HTTP localhost:9090| B
+Run ESLint:
+
+```bash
+npm run lint
 ```
 
-| Component | Address or configuration |
-|---|---|
-| Frontend development server | `localhost:5173` |
-| Vite build preview | `localhost:4173` |
-| Local backend | `localhost:8080` |
-| Docker backend | `localhost:9090` |
-| Docker PostgreSQL | `courtside-db:5432` (internal) |
+Audit dependencies:
 
-The browser communicates with the backend through HTTP and never connects directly to PostgreSQL. The database port is not published by the Docker Compose configuration.
+```bash
+npm audit --audit-level=high
+```
 
-## Production Build
-
-Configure the intended API base URL before building the application.
+Create a production build:
 
 ```bash
 npm run build
 ```
 
-Vite generates static production assets in the `dist` directory. The API URL is embedded at build time, so changing the deployment API URL requires rebuilding the frontend.
+The generated static files are written to `dist/`.
 
 Preview the production build locally:
 
@@ -204,53 +343,64 @@ Preview the production build locally:
 npm run preview
 ```
 
-The preview server uses port 4173 by default. Ensure that the backend CORS configuration allows the preview origin. Vite preview is intended for local verification, not production hosting.
+Default preview URL:
 
-## Code Quality and Verification
+`http://localhost:4173`
 
-```bash
-npm run lint
-npm run build
+## Project Structure
+
+```text
+nba-stats-frontend/
+├── .github/
+│   └── workflows/
+│       ├── ci.yml
+│       └── cd.yml
+├── public/
+├── src/
+│   ├── api/
+│   ├── components/
+│   ├── config/
+│   ├── pages/
+│   ├── types/
+│   └── utils/
+├── .env.example
+├── package.json
+├── package-lock.json
+├── vite.config.ts
+└── README.md
 ```
 
-Manual integration testing covers public basketball pages, player search, game details, injury reports, registration, login and favourite teams and players.
+## Project Status
 
-Use the browser developer tools Network panel to verify that requests target the configured backend and return the expected HTTP responses.
+The production MVP is deployed and operational.
 
-## Deployment Status
+- Responsive NBA analytics interface
+- REST API integration
+- Authentication and personalised features
+- Automated code quality checks
+- Automated AWS deployment
+- Production deployment verification
 
-### Completed
+Future improvements include automated frontend
+component testing, end-to-end testing, accessibility
+auditing and further performance optimisation.
 
-- Environment-based API configuration
-- Local development and production build verification
-- Integration with Dockerised Spring Boot and PostgreSQL
-- Public page and authentication integration testing
-
-### Planned
-
-- AWS frontend hosting
-- HTTPS and production API configuration
-- Single-page application routing configuration on the hosting platform
-- Automated build and deployment with GitHub Actions
-
-## Roadmap
-
-- Production deployment and CI/CD
-- Advanced player and team analytics
-- Recent performance analysis
-- MVP power rankings
-- AI-assisted basketball analysis
+For backend architecture, database design,
+data synchronisation and deployment details,
+see the [Backend Repository](https://github.com/Fuzhaoz/nba-stats-api).
 
 ## Data Source
 
-Basketball data is provided by the BALLDONTLIE API through the backend.
+Basketball data is provided by the
+[BALLDONTLIE API](https://www.balldontlie.io/).
 
-https://www.balldontlie.io/
-
-Data availability depends on the external provider and subscription plan. COURTSIDE is an independent personal project and is not affiliated with the NBA.
+COURTSIDE is an independent personal project and is not
+affiliated with or endorsed by the NBA.
 
 ## Author
 
-Tony Fu
+**Tony Fu**
 
-GitHub: https://github.com/Fuzhaoz
+Backend Developer | Java | Spring Boot | AWS
+
+[GitHub](https://github.com/Fuzhaoz)
