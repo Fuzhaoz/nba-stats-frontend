@@ -47,4 +47,6 @@ export interface GameDetail {
     // Injury reports
     homeInjuries: PlayerInjury[];
     visitorInjuries: PlayerInjury[];
+    // Official NBA game highlight
+    highlightVideoId: string | null;
 }

@@ -12,7 +12,7 @@ import BoxScore from "../components/BoxScore";
 import PredictionCard from "../components/PredictionCard";
 import BackButton from "../components/BackButton";
 import InjuryReport from "../components/InjuryReport";
-
+import GameHighlights from "../components/GameHighlights";
 export default function GameDetailPage() {
     const { gameId } = useParams<{ gameId: string }>();
 
@@ -207,6 +207,13 @@ export default function GameDetailPage() {
 
             {/* Quarter scores */}
             <QuarterScores game={game} />
+            {/* Official highlights for completed games */}
+            {game.status === "Final" && detail.highlightVideoId && (
+                <GameHighlights
+                    key={`${game.id}-${detail.highlightVideoId}`}
+                    videoId={detail.highlightVideoId}
+                />
+            )}
 
             {/* Show prediction earlier on mobile devices */}
             <div className="min-w-0 order-1 md:order-3 empty:hidden">
