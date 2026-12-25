@@ -26,10 +26,10 @@ export default function GameHighlights({
         `https://www.youtube.com/watch?v=${videoId}`;
 
     return (
-        <section className="rounded-xl border border-gray-800 bg-gray-900 p-4 md:p-5">
+        <section className="w-full min-w-0 rounded-xl border border-gray-800 bg-gray-900 p-4 md:p-5">
 
             {/* Section heading */}
-            <div className="mb-4 flex items-center justify-between gap-3">
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
                 <h2 className="text-lg font-semibold md:text-xl">
                     Game Highlights
                 </h2>
@@ -38,11 +38,14 @@ export default function GameHighlights({
                     NBA · YouTube
                 </span>
             </div>
-
             {/* Video player */}
             <div className="mx-auto w-full max-w-2xl">
 
-                <div className="relative aspect-video min-h-[200px] overflow-hidden rounded-lg bg-black">
+                <div className={`
+    relative w-full min-w-0 max-w-full
+    aspect-video overflow-hidden rounded-lg bg-black
+    ${isPlaying ? "min-h-[200px]" : ""}
+`}>
 
                     {isPlaying ? (
 
