@@ -48,7 +48,7 @@ export default function Navbar() {
                     <span className="text-xl font-black
                                      tracking-tight text-white
                                      sm:text-2xl">
-                        COURTSIDE.
+                        COURTSIDE
                     </span>
                 </NavLink>
 

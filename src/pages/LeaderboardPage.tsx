@@ -71,10 +71,9 @@ export default function LeaderboardPage() {
                 compete with other fans, and climb the leaderboard.
             </p>
 
-            {/* Challenge rules */}
             <ul className="list-disc space-y-1 pl-5 text-sm text-gray-400">
-                <li>Make or update your predictions before tip-off.</li>
-                <li>Rankings are based on win rate, followed by total wins.</li>
+                <li>Make your predictions before tip-off.</li>
+                <li>Complete 3 predictions with a win or loss to qualify.</li>
                 <li>Free to play — no real money involved.</li>
             </ul>
 
@@ -102,7 +101,10 @@ export default function LeaderboardPage() {
                 <>
                     {/* Display personal ranking for authenticated users */}
                     {isAuthenticated && (
-                        <MyRankingCard ranking={myRanking} />
+                        <MyRankingCard
+                            key={user?.id}
+                            ranking={myRanking}
+                        />
                     )}
 
                     <LeaderboardPodium topThree={topThree} />

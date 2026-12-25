@@ -106,13 +106,16 @@ export default function LeaderboardPodium({
                                 {player.username}
                             </p>
 
-                            {/* Win rate */}
-                            <p className="whitespace-nowrap text-lg
-                                font-bold tabular-nums sm:text-3xl">
+                            {/* Ranking rating */}
+                            <div>
+                                <p className="text-xs text-gray-400">
+                                    Rating
+                                </p>
 
-                                {player.winRate.toFixed(1)}%
-
-                            </p>
+                                <p className="text-lg font-bold tabular-nums sm:text-3xl">
+                                    {player.rating.toFixed(1)}
+                                </p>
+                            </div>
 
                             {/* Win-loss record */}
                             <p className="whitespace-nowrap text-xs
