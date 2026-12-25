@@ -64,6 +64,7 @@ interface GameDetailDTO {
     predictionOpen: boolean;
     homeInjuries: PlayerInjury[];
     visitorInjuries: PlayerInjury[];
+    highlightVideoId?: string | null;
 }
 
 const BASE_URL = "/api/games";
@@ -150,7 +151,8 @@ export async function getTeamGames(
 
     return data.map(mapGame);
 }
-// Fetch game details and map the backend response to the frontend model
+// Fetch game details and map the backend response
+// to the frontend model
 export async function getGameDetail(
     gameId: number
 ): Promise<GameDetail> {
@@ -165,7 +167,8 @@ export async function getGameDetail(
         spreadHome: data.spreadHome,
         predictionOpen: data.predictionOpen,
         homeInjuries: data.homeInjuries,
-        visitorInjuries: data.visitorInjuries
+        visitorInjuries: data.visitorInjuries,
+        highlightVideoId: data.highlightVideoId ?? null
     };
 }
 
