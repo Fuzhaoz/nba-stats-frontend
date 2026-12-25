@@ -233,9 +233,17 @@ export default function PredictionChallengePreview() {
                                         {player.wins}W - {player.losses}L
                                     </span>
 
-                                    <span className="w-16 shrink-0 text-right font-bold text-green-400">
-                                        {player.winRate.toFixed(1)}%
-                                    </span>
+                                    <div className="w-16 shrink-0 text-right">
+
+                                        <p className="font-bold tabular-nums text-orange-400">
+                                            {player.rating.toFixed(1)}
+                                        </p>
+
+                                        <p className="text-xs text-gray-400">
+                                            Rating
+                                        </p>
+
+                                    </div>
 
                                 </div>
                             ))}

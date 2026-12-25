@@ -55,4 +55,5 @@ export interface LeaderboardResponse {
     losses: number;
     totalPredictions: number;
     winRate: number;
+    rating: number;
 }
